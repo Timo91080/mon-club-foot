@@ -1,0 +1,174 @@
+#Exercices 0-1
+
+#nom = "Doué"
+#poste = "Attaquant"
+#age = 21
+#taille = 1.80
+#blesse = True
+#vitesse = 85
+#tir = 85
+#passe = 81
+#defense = 70
+
+
+
+
+#def calculer_note_generale(vitesse, passe, tir, defense):
+ #   """Calculer la note générale d'un joueur en fonction de ses statistiques."""
+  #  note_generale = (vitesse + tir + passe + defense) / 4
+   # return note_generale
+
+#help(calculer_note_generale)
+
+
+#note = calculer_note_generale(vitesse, passe, tir, defense)
+    
+#stat_autre_joueur = calculer_note_generale(82, 80, 78, 75)
+
+
+
+
+
+
+
+#print("Nom du joueur :", nom)
+#print("Poste du joueur :", poste)
+#print("Âge du joueur :", age)
+#print("Taille du joueur :", taille)
+#print("Blessé :", blesse)
+#print("Vitesse :", vitesse)
+#print("Tir :", tir)
+#print("Passe :", passe)
+#print("Défense :", defense)
+#print("Note générale :", note)
+#print("Type de la note générale :", type(note))
+#print("Statistique d'un autre joueur :", stat_autre_joueur)  
+
+
+class Joueur:
+    """Classe représentant un joueur de football."""
+
+    def __init__(self, nom, poste, age, taille, blesse, vitesse, tir, passe, defense):
+        """Initialiser les attributs du joueur."""
+        self.nom = nom
+        self.poste = poste
+        self.age = age
+        self.taille = taille
+        self.blesse = blesse
+        self.vitesse = vitesse
+        self.tir = tir
+        self.passe = passe
+        self.defense = defense
+
+
+
+    def note_generale(self):
+         """Calculer la note générale du joueur en fonction de ses statistiques."""
+         return (self.vitesse + self.tir + self.passe + self.defense) / 4
+
+
+
+    def niveau_joueur(self):
+        """Déterminer le niveau du joueur en fonction de sa note générale."""
+        note = self.note_generale()
+        if note >= 85:
+           return "Star"
+        elif note >= 78:
+           return "Titulaire"
+        else:
+           return "Remplaçant"
+    
+
+doue = Joueur("Doué", "Attaquant", 21, 1.80, True, 85, 85, 81, 70)
+
+mbappe = Joueur("Mbappé", "Attaquant", 25, 1.78, False, 95, 90, 85, 60)
+dembele = Joueur("Dembélé", "Attaquant", 26, 1.78, False, 90, 88, 82, 65)
+messi = Joueur("Messi", "Attaquant", 36, 1.70, False, 85, 92, 91, 40)
+ronaldo = Joueur("Ronaldo", "Attaquant", 39, 1.87, False, 88, 93, 81, 45)
+neymar = Joueur("Neymar", "Attaquant", 32, 1.75, False, 91, 85, 87, 50)
+
+
+
+
+#titulaires = [doue, mbappe, dembele, messi, ronaldo, neymar]
+
+
+
+
+#print(len(titulaires))  # Affiche le nombre de joueurs dans la liste
+#print(titulaires[0].nom)  # Affiche le nom du premier joueur de la liste
+#print(titulaires[5].nom)  # Affiche le dernier joueur de la liste
+#print(titulaires[2].note_generale())  # Affiche le troisième joueur de la liste
+
+#titulaires.append(Joueur("Haaland", "Attaquant", 23, 1.94, False, 92, 91, 80, 55))  # Ajoute un nouveau joueur à la liste
+
+#for numero, joueur in enumerate(titulaires, start=1):
+ #   print(numero, ":", "Nom", joueur.nom, ":", joueur.note_generale(), "Note")  # Affiche le nom et la note générale de chaque joueur
+
+#total_notes = 0
+#for joueur in titulaires:
+ #   total_notes += joueur.note_generale()  #« ajoute à total_notes la note de tout les joueur addiotioné ».
+
+#force_equipe = total_notes / len(titulaires)  # Calcule la force de l'équipe en fonction des notes générales des joueurs
+
+#print("Total des notes générales :", total_notes)
+#print("Force de l'équipe :", force_equipe)
+
+#print(len(titulaires))  # Affiche le nouveau nombre de joueurs dans la liste
+
+#print(titulaires)  # Affiche la liste complète des joueurs
+
+
+class Equipe:
+    """Classe représentant une équipe de football."""
+    def __init__(self, nom):
+        """Initialiser les attributs de l'équipe."""
+        self.nom = nom
+        self.joueurs = []
+
+    def ajouter_joueur(self, joueur):
+        """Ajouter un joueur à l'équipe."""
+        self.joueurs.append(joueur)
+ 
+    def force_equipe(self):
+        """Calculer la force de l'équipe en fonction des notes générales des joueurs."""
+
+        if not self.joueurs:  # Vérifier si la liste des joueurs est vide
+               return 0  # Éviter la division par zéro si l'équipe n'a pas de joueurs
+        total_notes = 0  
+        for joueur in self.joueurs:
+            total_notes += joueur.note_generale()  
+        return total_notes / len(self.joueurs)  
+
+      
+
+    
+equipe_a = Equipe("Équipe A")
+equipe_a.ajouter_joueur(doue)
+equipe_a.ajouter_joueur(mbappe)
+equipe_a.ajouter_joueur(dembele)
+equipe_a.ajouter_joueur(messi)
+equipe_a.ajouter_joueur(ronaldo)
+equipe_a.ajouter_joueur(neymar) 
+equipe_a.ajouter_joueur(Joueur("Haaland", "Attaquant", 23, 1.94, False, 92, 91, 80, 55))
+equipe_a.ajouter_joueur(Joueur("Kante", "Milieu", 32, 1.68, False, 92, 93, 95, 90))
+
+print("Nom de l'équipe et niveau du joueur :", equipe_a.nom, ":",())
+print("Force de l'équipe :", equipe_a.force_equipe())
+print("Niveau du joueur :", equipe_a.nom, ":", equipe_a.joueurs[0].niveau_joueur())
+
+
+
+equipe_b = Equipe("Équipe B")
+
+print("Nom de l'équipe :", equipe_b.nom)
+print("Force de l'équipe :", equipe_b.force_equipe())
+
+
+
+
+
+
+
+        
+      
