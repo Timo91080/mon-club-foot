@@ -5,6 +5,10 @@
 **Étape 3 : le match** (conditions, boucles, module `random`).
 
 - Notion en cours : les conditions (`if` / `elif` / `else`).
+  - ✅ Points 1 et 2 de l'exercice : `force_equipe` avec une clause de garde, et la méthode `niveau_joueur`.
+  - 🔄 Point 4 : boucle d'affichage du nom et du niveau de chaque joueur (à finir, et retirer le `()` de la ligne 156).
+  - ❌ Point 3 : la méthode `peut_jouer`.
+  - L'état détaillé est dans [HISTORIQUE.md](HISTORIQUE.md).
 
 ### Étapes terminées
 
@@ -45,6 +49,12 @@
 - **Un même objet dans deux équipes** : si `doue` est dans `equipe_a` et dans `equipe_b`, modifier `doue` change la force des deux. Pour un transfert, il faudra le retirer d'une équipe avant de l'ajouter à l'autre.
 - **Objet sans nom de variable** : `equipe.ajouter_joueur(Joueur(...))` fonctionne, mais on ne peut ensuite retrouver ce joueur que par sa position dans la liste.
 - **L'éditeur et le typage dynamique** : VS Code ne peut pas deviner ce que contiendra une liste vide. Dans `for joueur in self.joueurs`, il ne reconnaît donc pas `note_generale` (pas de couleur jaune), mais le code marche. Les annotations de type (`list[Joueur]`) sont à voir plus tard.
+- **Conditions** : `if` / `elif` / `else`, avec `:` et un bloc indenté. On écrit `==` pour comparer (et `=` pour ranger une valeur), et `and` / `or` / `not` en toutes lettres. On peut enchaîner les comparaisons : `0 <= x < 45`. Les tests sont faits dans l'ordre et Python s'arrête au premier qui est vrai. Un `elif` « sait » donc que les tests du dessus ont échoué.
+- **Faux implicite** : une liste vide, `0` et `""` comptent comme faux. `if not liste:` veut dire « si la liste est vide ».
+- **Clause de garde** : on traite le cas particulier tout en haut de la méthode (`if not self.joueurs: return 0`), et le reste du code suppose que tout est normal.
+- **`return` arrête la méthode immédiatement**, même au milieu d'une boucle. Placé après la boucle, il donne le résultat une fois que tout est traité. Placé dans la boucle sous un `if`, il sert à s'arrêter dès qu'on a trouvé ce qu'on cherche.
+- **Déboguer avec `print`** : un `print` temporaire dans une boucle permet de voir chaque tour.
+- **`AttributeError`** : on demande à un objet quelque chose qu'il n'a pas (`'list' object has no attribute 'nom'`). Une méthode n'existe que dans la classe où elle est écrite.
 - **`ZeroDivisionError`** : diviser par 0 fait planter le programme, par exemple avec une équipe sans joueur. On s'en protégera avec les conditions.
 - **Indentation = syntaxe** : Python impose l'indentation. Les autres règles de la PEP 8 ne sont que des conventions, à respecter soi-même.
 - **Lire un traceback** : on le lit de bas en haut. La dernière ligne donne le type d'erreur (`NameError` = nom inconnu), les lignes au-dessus donnent le numéro de la ligne fautive.
