@@ -4,11 +4,19 @@
 
 **Étape 3 : le match** (conditions, boucles, module `random`).
 
-- Notion en cours : les conditions (`if` / `elif` / `else`).
+- ✅ Notion 1 terminée : les conditions (`if` / `elif` / `else`).
   - ✅ Points 1 et 2 de l'exercice : `force_equipe` avec une clause de garde, et la méthode `niveau_joueur`.
-  - 🔄 Point 4 : boucle d'affichage du nom et du niveau de chaque joueur (à finir, et retirer le `()` de la ligne 156).
-  - ❌ Point 3 : la méthode `peut_jouer`.
-  - L'état détaillé est dans [HISTORIQUE.md](HISTORIQUE.md).
+  - ✅ Point 3 : la méthode `peut_jouer`, écrite d'abord avec un `if`, puis simplifiée en `return not self.blesse`.
+  - ✅ Point 4 : la boucle affiche le nom, le niveau et « peut jouer » pour chaque joueur. Les trois niveaux sont testés (Kanté en `"Star"`), et Doué est bien le seul à afficher `False`.
+  - ✅ Questions de vérification réussies (l'ordre des `elif`, après un indice, et la traduction de `if not self.joueurs:`).
+  - Nettoyage facultatif : trois retraits ne sont pas des multiples de 4 espaces (les `return` de `note_generale`, de `niveau_joueur` et de la clause de garde de `force_equipe`).
+- ✅ Notion 2 terminée : `import` et le module `random` (`randint`, `random`, `choice`).
+  - `import random` en haut du fichier, `tirer` en une ligne (`return random.random() < (self.tir / 100)`), `choisir_tireur` en une ligne (`return random.choice(self.joueurs)`).
+  - Test en bas du fichier : `tireur = equipe_a.choisir_tireur()`, puis le nom et le tir dans un seul `print`. J'ai bloqué dessus, et la solution m'a été donnée et expliquée. J'ai ensuite supprimé moi-même un appel `tireur.tirer()` inutile (un tir dans le vide).
+  - Question de vérification réussie, avec un coup de pouce : 2 tirages au hasard (`choice` dans `choisir_tireur`, puis `random()` dans `tirer`), alors que relire `tireur.nom` n'en fait aucun.
+  - Le bonus (un joueur à 10 en tir qui tire plusieurs fois) a été laissé de côté. Il deviendra facile avec les boucles de la notion 3.
+- ⏭️ Prochaine notion, quand je le dis : les boucles sur un nombre de tours (`range`, `while`), pour jouer les 90 minutes.
+- L'état détaillé est dans [HISTORIQUE.md](HISTORIQUE.md).
 
 ### Étapes terminées
 
@@ -53,6 +61,13 @@
 - **Faux implicite** : une liste vide, `0` et `""` comptent comme faux. `if not liste:` veut dire « si la liste est vide ».
 - **Clause de garde** : on traite le cas particulier tout en haut de la méthode (`if not self.joueurs: return 0`), et le reste du code suppose que tout est normal.
 - **`return` arrête la méthode immédiatement**, même au milieu d'une boucle. Placé après la boucle, il donne le résultat une fois que tout est traité. Placé dans la boucle sous un `if`, il sert à s'arrêter dès qu'on a trouvé ce qu'on cherche.
+- **Renvoyer directement un booléen** : au lieu de `if self.blesse: return False else: return True`, on écrit `return not self.blesse`. Une condition est déjà `True` ou `False`, pas besoin d'un `if` pour la renvoyer.
+- **`import` et modules** : `import random` (tout en haut du fichier) donne accès à une boîte à outils de la bibliothèque standard. On appelle ses fonctions avec un point : `random.randint(1, 6)`. Il ne faut jamais nommer un de ses fichiers `random.py`.
+- **Les fonctions de `random`** : `randint(a, b)` donne un entier avec **les deux bornes incluses**, `random()` un `float` entre 0 et 1 (sans argument !), et `choice(liste)` un élément au hasard. `random.random() < 0.3` est vrai 30 % du temps.
+- **Mettre sur la même échelle** : pour comparer une stat sur 100 avec un tirage entre 0 et 1, on divise la stat par 100.
+- **Le contenu d'une méthode n'est lu qu'à l'appel** : une erreur dans une méthode jamais appelée ne se voit pas.
+- **Le hasard se cache dans les méthodes** : pour savoir si une ligne fait un tirage, on regarde si elle **appelle** (avec des parenthèses) une méthode qui utilise `random` à l'intérieur. Chaque appel à `tirer()` est un nouveau tir.
+- **Chaîne de points** : elle se lit de gauche à droite, et chaque morceau donne un nouvel objet. `equipe.choisir_tireur()` donne un `Joueur`, `.nom` donne un `str`. Une fois qu'on a le nom, on n'a plus le joueur.
 - **Déboguer avec `print`** : un `print` temporaire dans une boucle permet de voir chaque tour.
 - **`AttributeError`** : on demande à un objet quelque chose qu'il n'a pas (`'list' object has no attribute 'nom'`). Une méthode n'existe que dans la classe où elle est écrite.
 - **`ZeroDivisionError`** : diviser par 0 fait planter le programme, par exemple avec une équipe sans joueur. On s'en protégera avec les conditions.
@@ -74,4 +89,8 @@
 - **Récupérer le résultat d'une fonction** : il faut le ranger dans une variable, et la variable locale de la fonction n'est pas visible dehors.
 - **Suggestions automatiques de VS Code** : j'ai accepté une suggestion (avec `sum(... for ...)` et un `if/else` sur une ligne) que je ne comprenais pas, et d'autres lignes suggérées n'avaient aucun sens. Il vaut mieux les désactiver pendant l'apprentissage.
 - **Les blocs et le `return`** : un `return` placé dans un `if` ou dans un `for` ne s'exécute que dans ce bloc. Dans un `for`, il arrête la méthode dès le premier tour. Pour placer une ligne, il faut se demander à quel bloc elle appartient : 8 espaces dans une méthode, 12 dans un `if` ou un `for`.
+- **L'ordre des conditions** : j'ai d'abord répondu « Star » pour `if note >= 78` suivi de `elif note >= 85`, avec une note de 90. En fait, Python s'arrête au premier test vrai, donc il affiche « Titulaire » sans jamais lire le `elif`. Il faut mettre la condition la plus exigeante en premier.
+- **Appeler deux fois une fonction au hasard** : `choisir_tireur()` dans deux `print` différents fait deux tirages au sort, donc peut-être deux joueurs différents. Pour utiliser le **même** résultat plusieurs fois, il faut le ranger dans une variable.
+- **Ce que contient une variable** : elle reçoit le résultat **final** de tout ce qui est à droite du `=`. Avec `tireur = equipe.choisir_tireur().tirer()`, `tireur` contient `True` ou `False`, pas le joueur.
+- **Variable ou appel** (c'est ce qui me bloquait vraiment) : je croyais qu'utiliser `tireur` deux fois referait le tirage au sort. Or `fonction()`, avec des parenthèses, refait l'action à chaque fois, tandis que `tireur`, sans parenthèses, relit juste ce qui est rangé dans la boîte. C'est comme relire la feuille de match : la pièce n'est pas relancée.
 - **Créer un objet puis appeler ses méthodes** : j'avais oublié de créer l'objet `Equipe`, et j'ai d'abord écrit le code d'utilisation **dans** la classe au lieu d'en dessous.

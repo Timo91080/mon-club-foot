@@ -1,3 +1,6 @@
+import random 
+
+
 #Exercices 0-1
 
 #nom = "Doué"
@@ -60,12 +63,19 @@ class Joueur:
         self.passe = passe
         self.defense = defense
 
+    def tirer(self):
+        """Determiner si le joueur marque ou non."""
+        return random.random() < (self.tir / 100)  # Probabilité de marquer en fonction de la statistique de tir
 
 
     def note_generale(self):
          """Calculer la note générale du joueur en fonction de ses statistiques."""
          return (self.vitesse + self.tir + self.passe + self.defense) / 4
+        
 
+    def peut_jouer(self):
+        """Determiner si le joueur peut jouer en fonction de son état de blessure."""
+        return not self.blesse
 
 
     def niveau_joueur(self):
@@ -140,6 +150,12 @@ class Equipe:
             total_notes += joueur.note_generale()  
         return total_notes / len(self.joueurs)  
 
+
+    def choisir_tireur(self):
+        """Determine qui choisir comme tireur."""
+        
+        return random.choice(self.joueurs)  # Choisir un joueur aléatoire parmi les joueurs de l'équipe
+
       
 
     
@@ -153,9 +169,16 @@ equipe_a.ajouter_joueur(neymar)
 equipe_a.ajouter_joueur(Joueur("Haaland", "Attaquant", 23, 1.94, False, 92, 91, 80, 55))
 equipe_a.ajouter_joueur(Joueur("Kante", "Milieu", 32, 1.68, False, 92, 93, 95, 90))
 
-print("Nom de l'équipe et niveau du joueur :", equipe_a.nom, ":",())
+
+print("Nom de l'équipe :", equipe_a.nom)
 print("Force de l'équipe :", equipe_a.force_equipe())
-print("Niveau du joueur :", equipe_a.nom, ":", equipe_a.joueurs[0].niveau_joueur())
+tireur = equipe_a.choisir_tireur()
+
+print("Tireur choisi :", tireur.nom, ":", "Peut marquer :", tireur.tirer())
+
+
+for joueur in equipe_a.joueurs:
+    print("Nom du joueur :", joueur.nom, ":", "Niveau :", joueur.niveau_joueur(), ":", "Peut jouer :", joueur.peut_jouer())
 
 
 
