@@ -15,14 +15,23 @@
   - Test en bas du fichier : `tireur = equipe_a.choisir_tireur()`, puis le nom et le tir dans un seul `print`. J'ai bloqué dessus, et la solution m'a été donnée et expliquée. J'ai ensuite supprimé moi-même un appel `tireur.tirer()` inutile (un tir dans le vide).
   - Question de vérification réussie, avec un coup de pouce : 2 tirages au hasard (`choice` dans `choisir_tireur`, puis `random()` dans `tirer`), alors que relire `tireur.nom` n'en fait aucun.
   - Le bonus (un joueur à 10 en tir qui tire plusieurs fois) a été laissé de côté. Il deviendra facile avec les boucles de la notion 3.
-- ⏭️ Prochaine notion, quand je le dis : les boucles sur un nombre de tours (`range`, `while`), pour jouer les 90 minutes.
+- ✅ Notion 3 terminée (10 décembre) : les boucles sur un nombre de tours.
+  - Première partie : `for` + `range`. Exercice : jouer les 90 minutes d'un match de `equipe_a`, avec un score final.
+    - ✅ Exercice réussi : boucle `for minute in range(1, 91)`, occasion à 5 % (`random.random() < 0.05`), tireur + tir + compteur de buts, score final affiché après la boucle.
+    - Bugs corrigés en route : le 2e `if` n'était pas dans le 1er (un tir à chaque minute, environ 80 buts), le score était seulement rangé et jamais affiché, puis une `NameError` sur `score` quand personne ne marque (corrigée en créant `score = "0 - 0"` avant la boucle).
+    - ✅ Questions de vérification réussies : `range(91, 121)` pour les prolongations (la fin est exclue), et un `print` à 4 espaces dans le `for` s'affiche 90 fois. Il y a eu une confusion au départ, parce que j'avais supprimé `score = "0 - 0"` sans le dire.
+  - ✅ Deuxième partie : `while`. Exercice : un joueur à 10 en tir frappe jusqu'à ce qu'il marque, en comptant ses tentatives (c'est l'ancien bonus de la notion 2), puis l'expérience de la boucle infinie avec un tir à 0.
+    - ✅ Exercice réussi avec Palmer : `but_marque = False` avant la boucle, `while not but_marque:`, `but_marque = True` dans la branche du but, et `tentative_tir += 1` à chaque tour (dans le `while`, en dehors du `if`/`else`).
+    - ✅ Il faut environ 10 tirs en moyenne (logique avec 10 % de réussite). Avec un tir à 0, la boucle tourne à l'infini, et je l'ai arrêtée avec Ctrl + C.
+    - ✅ Questions de vérification réussies : avec un tir à 0, `random.random() < 0` n'est jamais vrai, donc la boucle est infinie. Pour les tirs au but, `for` pour les 5 tirs (nombre connu) et `while` pour la mort subite (« tant qu'on n'a pas le résultat »). Le pourquoi a été donné après relance.
+- ⏭️ Prochaine notion, quand je le dis : la notion 4, la classe `Match`.
 - L'état détaillé est dans [HISTORIQUE.md](HISTORIQUE.md).
 
 ### Étapes terminées
 
 - ✅ Étape 2, les équipes : listes, boucle `for`, accumulateur, `enumerate`, classe `Equipe` qui contient des `Joueur` (méthodes `ajouter_joueur` et `force_equipe`, dans `joueur.py`). Le bonus `afficher_compo` n'a pas été fait.
 - ✅ Étape 1, les joueurs : variables et types, fonctions, classe `Joueur` avec `__init__`, `self` et la méthode `note_generale` (fichier `joueur.py`).
-- ✅ Étape 0, mise en route : Python est installé en deux versions (`python` lance la 3.12.6, `py` lance la 3.13.2). On utilise toujours `python`. Premier script `bonjour.py` lancé.
+- ✅ Étape 0, mise en route : sur l'ancien PC, `python` lançait la 3.12.6 et `py` la 3.13.2. Sur le PC actuel, `python` lance la 3.14.5. On utilise toujours `python`. Premier script `bonjour.py` lancé.
 
 ## Notions apprises
 
@@ -72,6 +81,16 @@
 - **`AttributeError`** : on demande à un objet quelque chose qu'il n'a pas (`'list' object has no attribute 'nom'`). Une méthode n'existe que dans la classe où elle est écrite.
 - **`ZeroDivisionError`** : diviser par 0 fait planter le programme, par exemple avec une équipe sans joueur. On s'en protégera avec les conditions.
 - **Indentation = syntaxe** : Python impose l'indentation. Les autres règles de la PEP 8 ne sont que des conventions, à respecter soi-même.
+- **`for` + `range`** : en Python, `for` parcourt toujours une suite. `range(1, 91)` fabrique les nombres de 1 à 90 : **la fin est exclue** (contrairement à `random.randint`, qui inclut ses deux bornes). Un 3e argument donne le pas : `range(0, 91, 15)`.
+- **`_`** : nom de variable de boucle quand on n'utilise pas le numéro (`for _ in range(3):`).
+- **f-string** : `f"{comptage_buts} - 0"` remplace chaque `{...}` par sa valeur. Le texte est fabriqué au moment où la ligne s'exécute, puis il ne bouge plus (c'est une photo, pas un écran en direct).
+- **Variable créée dans un `if`** : si le `if` n'est jamais vrai, la variable n'existe pas, et l'utiliser plus loin donne une `NameError`. On la crée avec une valeur de départ **avant** la boucle, comme un accumulateur.
+- **`if` et `for` ne créent pas de « boîte » pour les variables** (propre à Python) : une variable créée dans un `if` ou un `for` reste utilisable après, si la ligne a été exécutée. Seules les fonctions ont leurs variables locales. C'est pour ça que le `tireur` de la ligne 176 était encore utilisable dans la boucle du match.
+- **`while condition:`** : répète le bloc **tant que** la condition est vraie, et la revérifie avant chaque tour. On l'utilise quand on ne connaît pas le nombre de tours à l'avance (`for` + `range` quand on le connaît). Il n'y a pas de parenthèses autour de la condition, et pas de `do ... while` en Python.
+- **La règle d'or du `while`** : la variable de la condition doit exister **avant** la boucle et **changer dans** la boucle. Sinon, la boucle ne démarre jamais (condition fausse dès le départ) ou ne s'arrête jamais (boucle infinie).
+- **Boucle infinie et Ctrl + C** : dans le terminal, Ctrl + C arrête un programme bloqué (`KeyboardInterrupt`).
+- **Un booléen dans une condition** : on écrit `while not but_marque:` et pas `while but_marque == False:`. Ça se lit comme une phrase : « tant que pas de but marqué ».
+- **Provoquer un bug rare** : pour tester un cas qui arrive rarement (0 but), on force temporairement la valeur (`0` au lieu de `0.05`).
 - **Lire un traceback** : on le lit de bas en haut. La dernière ligne donne le type d'erreur (`NameError` = nom inconnu), les lignes au-dessus donnent le numéro de la ligne fautive.
 
 ## Points difficiles, à revoir
@@ -93,4 +112,8 @@
 - **Appeler deux fois une fonction au hasard** : `choisir_tireur()` dans deux `print` différents fait deux tirages au sort, donc peut-être deux joueurs différents. Pour utiliser le **même** résultat plusieurs fois, il faut le ranger dans une variable.
 - **Ce que contient une variable** : elle reçoit le résultat **final** de tout ce qui est à droite du `=`. Avec `tireur = equipe.choisir_tireur().tirer()`, `tireur` contient `True` ou `False`, pas le joueur.
 - **Variable ou appel** (c'est ce qui me bloquait vraiment) : je croyais qu'utiliser `tireur` deux fois referait le tirage au sort. Or `fonction()`, avec des parenthèses, refait l'action à chaque fois, tandis que `tireur`, sans parenthèses, relit juste ce qui est rangé dans la boîte. C'est comme relire la feuille de match : la pièce n'est pas relancée.
+- **Les `if` imbriqués** : mon 2e `if` (« est-ce qu'il marque ? ») était au même niveau que le 1er (« y a-t-il une occasion ? ») au lieu d'être dedans. Résultat : un tir à chaque minute, environ 80 buts par match. Ce qui dépend d'une condition doit être décalé **sous** elle (4 → 8 → 12 espaces).
+- **Compter ou annoncer** : compter un but se fait **dans** la boucle (à chaque but), annoncer le score final se fait **après** la boucle (une seule fois, à 0 espace). Ranger un texte dans une variable ne l'affiche pas : il faut un `print`.
+- **La condition d'un `while`** : j'ai d'abord écrit `while tentative_tir < 0:` (faux dès le départ, donc la boucle ne tournait jamais), puis `< 10` (Palmer continuait de tirer après avoir marqué). La condition doit exprimer **la règle d'arrêt** (« tant qu'il n'a pas marqué »), pas un nombre de tours.
+- **Compter au bon endroit** : mon `+= 1` était dans le `else`, donc il ne comptait que les ratés (« 0 tentatives » pour un but du premier coup). Pour compter **chaque** tour, il faut le mettre dans la boucle, mais en dehors du `if`/`else`.
 - **Créer un objet puis appeler ses méthodes** : j'avais oublié de créer l'objet `Equipe`, et j'ai d'abord écrit le code d'utilisation **dans** la classe au lieu d'en dessous.

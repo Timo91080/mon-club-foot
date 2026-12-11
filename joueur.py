@@ -105,6 +105,7 @@ neymar = Joueur("Neymar", "Attaquant", 32, 1.75, False, 91, 85, 87, 50)
 
 
 
+
 #print(len(titulaires))  # Affiche le nombre de joueurs dans la liste
 #print(titulaires[0].nom)  # Affiche le nom du premier joueur de la liste
 #print(titulaires[5].nom)  # Affiche le dernier joueur de la liste
@@ -190,7 +191,32 @@ print("Force de l'équipe :", equipe_b.force_equipe())
 
 
 
+comptage_buts = 0
+score = "0 - 0"  # Initialiser le score à 0 - 0
+for minute in range(1, 91):
+   # print("Minute :", minute)
+    if random.random() < 0.05:  # Probabilité de 5%  
+        tireur = equipe_a.choisir_tireur()
+        if tireur.tirer():
+            comptage_buts += 1
+            score = f"{comptage_buts} - 0" #f c'est pour formater le score en affichant le nombre de buts de l'équipe A et 0 pour l'équipe B
+            print("But marqué par", tireur.nom, "à la minute", minute)
+print("Score actuel :", score)
+        
+            
+   
+palmer = Joueur("Palmer", "Défenseur", 28, 1.85, False, 80, 10, 75, 90)
 
+tentative_tir = 0
+but_marque = False
+while not but_marque:
+    if palmer.tirer():
+        print("Palmer a marqué un but !")
+        but_marque = True
+    else:
+        print("Palmer a raté le tir.")
+    tentative_tir += 1
+print("Il a marqué au bout de :", tentative_tir, "tentatives.")
 
 
         
