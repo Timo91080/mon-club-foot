@@ -1,5 +1,21 @@
 # Ma progression
 
+## Plan choisi : le parcours accéléré vers FastAPI (décidé le 14 décembre)
+
+**Objectif :** à la fin de la semaine (vers le 20 décembre), **comprendre** tout ce qu'il faut pour lire et faire une API FastAPI simple avec mon club. L'autonomie viendra avec le temps. Ce parcours **remplace l'ordre des étapes 4 à 7** du plan de `Claude.md`. Le rythme visé est d'environ une séance par jour.
+
+| Séance | Contenu | État |
+|---|---|---|
+| 1 | Finir la notion 4 en version courte (les blessés ne tirent pas, résultat du match) | ⏭️ prochaine |
+| 2 | Les dictionnaires (indispensables pour le JSON) | ⏳ |
+| 3 | Plusieurs fichiers et `import` entre eux, `pip` et l'environnement virtuel | ⏳ |
+| 4 | Les annotations de type (`numero: int`, `-> dict`) | ⏳ |
+| 5 | Le web en bref (route, GET/POST, JSON), puis premier FastAPI : `GET /joueurs` | ⏳ |
+| 6 | Pydantic et `POST` : créer un joueur, lancer un match depuis le navigateur | ⏳ |
+
+Mis de côté pour plus tard : SQLite (les données restent en mémoire), le mercato, les tests et le calendrier complet du championnat.
+Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais je serai moins à l'aise pour écrire seul.
+
 ## Étape en cours
 
 **Étape 3 : le match** (conditions, boucles, module `random`).
@@ -24,7 +40,16 @@
     - ✅ Exercice réussi avec Palmer : `but_marque = False` avant la boucle, `while not but_marque:`, `but_marque = True` dans la branche du but, et `tentative_tir += 1` à chaque tour (dans le `while`, en dehors du `if`/`else`).
     - ✅ Il faut environ 10 tirs en moyenne (logique avec 10 % de réussite). Avec un tir à 0, la boucle tourne à l'infini, et je l'ai arrêtée avec Ctrl + C.
     - ✅ Questions de vérification réussies : avec un tir à 0, `random.random() < 0` n'est jamais vrai, donc la boucle est infinie. Pour les tirs au but, `for` pour les 5 tirs (nombre connu) et `while` pour la mort subite (« tant qu'on n'a pas le résultat »). Le pourquoi a été donné après relance.
-- ⏭️ Prochaine notion, quand je le dis : la notion 4, la classe `Match`.
+- 🔄 Notion 4 en cours (commencée le 14 décembre) : la classe `Match`.
+  - Partie 1 : attribut (`self.`) ou variable locale. Exercice : la classe `Match` avec deux équipes, leurs scores et une méthode `jouer()` pour les 90 minutes.
+    - ✅ Étape 0 réussie : les équipes et les scores sont des attributs (on les garde après le match), `minute` et `tireur` sont des variables locales (oubliées après).
+    - ✅ Exercice réussi : `Match(equipe_a, equipe_b)` avec `self.score_a` et `self.score_b`, et `jouer()` qui fait 90 minutes avec une occasion à 5 % pour chaque équipe. Le score est affiché depuis l'extérieur avec `match.score_a` et `match.score_b`.
+    - Bugs corrigés en route : `_init__` (un seul `_` au début), `def jouer` placé dans `__init__`, une `IndentationError: unexpected indent`, puis une `AttributeError` sur `match.score_final` (variable locale, sans `self.`).
+    - ✅ Questions réussies : les deux « Score final » identiques (dedans et dehors) prouvent que le score est gardé après le match. Entre les deux blocs d'occasion, seuls `equipe_a` / `equipe_b` et `score_a` / `score_b` changent.
+  - ✅ Partie 2 : ne pas se répéter. Exercice : une méthode `occasion(self, equipe, minute)` appelée deux fois par minute avec `self.occasion(...)`, et le score final avec les noms des équipes dans un seul f-string.
+    - ✅ `occasion(self, minute, equipe)` écrite à ma façon : c'est elle qui met le score à jour, avec `if equipe is self.equipe_a:`. `jouer()` passe de 10 lignes copiées-collées à 2 appels. Les messages de but affichent le nom de l'équipe (`equipe.nom`).
+    - Score final avec les noms : j'ai d'abord écrit les noms à la main dans le f-string (« Équipe A », puis « PSG »). J'étais fatigué, la solution m'a été donnée : `print(f"{match.equipe_a.nom} {match.score_a} - {match.score_b} {match.equipe_b.nom}")`.
+  - ⏭️ Partie 3, à la prochaine séance : les blessés ne doivent pas tirer (Doué marque alors qu'il est blessé), et le résultat du match (victoire ou nul).
 - L'état détaillé est dans [HISTORIQUE.md](HISTORIQUE.md).
 
 ### Étapes terminées
@@ -90,6 +115,15 @@
 - **La règle d'or du `while`** : la variable de la condition doit exister **avant** la boucle et **changer dans** la boucle. Sinon, la boucle ne démarre jamais (condition fausse dès le départ) ou ne s'arrête jamais (boucle infinie).
 - **Boucle infinie et Ctrl + C** : dans le terminal, Ctrl + C arrête un programme bloqué (`KeyboardInterrupt`).
 - **Un booléen dans une condition** : on écrit `while not but_marque:` et pas `while but_marque == False:`. Ça se lit comme une phrase : « tant que pas de but marqué ».
+- **Attribut ou variable locale** (la feuille de match ou la tête de l'arbitre) : `self.score_a = 0` range la valeur dans l'objet, qui la garde après la méthode. `score_final = ...` sans `self.` est une variable locale, oubliée à la fin de la méthode. Par convention, tous les attributs sont créés dans `__init__` avec une valeur de départ.
+- **Lire un attribut depuis l'extérieur** : `self.` devient le nom de la variable (`match.score_a`). Une méthode est une action, avec des parenthèses (`match.jouer()`). Un attribut se lit sans parenthèses.
+- **`AttributeError: 'Match' object has no attribute 'score_final'`** : on demande à l'objet une case qu'il n'a pas, souvent parce qu'on a oublié le `self.` dans la méthode.
+- **`IndentationError: unexpected indent`** : une ligne est plus décalée que la précédente alors qu'aucun `:` n'ouvre de bloc.
+- **VS Code et l'indentation** : Tab et Shift + Tab décalent les lignes sélectionnées de 4 espaces. En bas à droite, `Col 13` veut dire 12 espaces devant.
+- **DRY (*Don't Repeat Yourself*)** : quand deux blocs ne diffèrent que de quelques mots, on en fait une méthode avec un paramètre, et on l'appelle deux fois. Changer une règle ne se fait alors qu'à un seul endroit.
+- **Appeler une autre méthode du même objet** : `self.occasion(minute, self.equipe_a)`. Dans une classe, l'ordre des méthodes n'a pas d'importance, puisque le contenu n'est lu qu'à l'appel.
+- **`is`** : `equipe is self.equipe_a` veut dire « est-ce exactement le même objet ? ».
+- **Chaîne de points dans un f-string** : `f"{match.equipe_a.nom}"` va du match à l'équipe, puis à son nom.
 - **Provoquer un bug rare** : pour tester un cas qui arrive rarement (0 but), on force temporairement la valeur (`0` au lieu de `0.05`).
 - **Lire un traceback** : on le lit de bas en haut. La dernière ligne donne le type d'erreur (`NameError` = nom inconnu), les lignes au-dessus donnent le numéro de la ligne fautive.
 
@@ -116,4 +150,7 @@
 - **Compter ou annoncer** : compter un but se fait **dans** la boucle (à chaque but), annoncer le score final se fait **après** la boucle (une seule fois, à 0 espace). Ranger un texte dans une variable ne l'affiche pas : il faut un `print`.
 - **La condition d'un `while`** : j'ai d'abord écrit `while tentative_tir < 0:` (faux dès le départ, donc la boucle ne tournait jamais), puis `< 10` (Palmer continuait de tirer après avoir marqué). La condition doit exprimer **la règle d'arrêt** (« tant qu'il n'a pas marqué »), pas un nombre de tours.
 - **Compter au bon endroit** : mon `+= 1` était dans le `else`, donc il ne comptait que les ratés (« 0 tentatives » pour un but du premier coup). Pour compter **chaque** tour, il faut le mettre dans la boucle, mais en dehors du `if`/`else`.
+- **Les cases d'un objet** : je pensais que `match.jouer` et `match.score_final` étaient des cases de la feuille de match. Les vraies cases sont les `self.xxx = ...` de `__init__` (`match.score_a`, `match.score_b`), et `jouer` est une action.
+- **Méthode trop indentée** : `def jouer` placé dans `__init__` devient une fonction cachée dedans, pas une méthode. Tous les `def` d'une classe sont au même niveau (4 espaces).
+- **Texte écrit en dur ou valeur de l'objet** : écrire `"PSG"` à la main dans un f-string marche pour un seul match, mais l'affichage ne suit pas si le nom change ou si les équipes sont inversées (match retour). Il faut demander le nom à l'objet : `{match.equipe_a.nom}`. Je n'ai pas vu le problème seul.
 - **Créer un objet puis appeler ses méthodes** : j'avais oublié de créer l'objet `Equipe`, et j'ai d'abord écrit le code d'utilisation **dans** la classe au lieu d'en dessous.

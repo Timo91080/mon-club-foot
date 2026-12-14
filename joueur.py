@@ -152,15 +152,55 @@ class Equipe:
         return total_notes / len(self.joueurs)  
 
 
-    def choisir_tireur(self):
+    def choisir_tireur(self): 
         """Determine qui choisir comme tireur."""
         
         return random.choice(self.joueurs)  # Choisir un joueur aléatoire parmi les joueurs de l'équipe
 
-      
+
+
+
+class Match:
+    """Classe représentant un match de football."""
+    def __init__(self, equipe_a, equipe_b):
+        """Initialiser les attributs du match."""
+        self.equipe_a = equipe_a
+        self.equipe_b = equipe_b
+        self.score_a = 0
+        self.score_b = 0
+
+
+    def jouer(self):
+        """simuler le déroulement du match et déterminer le score final."""
+        for miniute in range(1,91):
+               self.occasion(miniute, self.equipe_a)
+               self.occasion(miniute, self.equipe_b)
+
+
+
+    def  occasion(self,minute,equipe):
+        """Simuler une occasion de but pour une équipe à une minute donnée."""
+        if random.random() < 0.05:  # Probabilité de 5%
+            tireur = equipe.choisir_tireur()
+            if tireur.tirer():
+                if equipe is self.equipe_a:
+                    self.score_a += 1
+                else:
+                    self.score_b += 1
+                print("But marqué par le joueur", tireur.nom, "de l'équipe", equipe.nom, "à la minute", minute)
+              
+            else:
+                print("Tir raté par le joueur", tireur.nom, "de l'équipe", equipe.nom, "à la minute", minute)
+            
+
+           
+             
+
+
+
 
     
-equipe_a = Equipe("Équipe A")
+equipe_a = Equipe("PSG")
 equipe_a.ajouter_joueur(doue)
 equipe_a.ajouter_joueur(mbappe)
 equipe_a.ajouter_joueur(dembele)
@@ -184,40 +224,49 @@ for joueur in equipe_a.joueurs:
 
 
 equipe_b = Equipe("Équipe B")
-
+equipe_b.ajouter_joueur(Joueur("Kane", "Attaquant", 25, 1.78, False, 95, 90, 85, 60))
+equipe_b.ajouter_joueur(Joueur("Sterling", "Attaquant", 26, 1.78, False, 90, 88, 82, 65))
+equipe_b.ajouter_joueur(Joueur("Lewandowski", "Attaquant", 36, 1.70, False, 85, 92, 91, 40))
+equipe_b.ajouter_joueur(Joueur("Salah", "Attaquant", 29, 1.87, False, 88, 93, 81, 45))
 print("Nom de l'équipe :", equipe_b.nom)
 print("Force de l'équipe :", equipe_b.force_equipe())
 
 
 
 
-comptage_buts = 0
-score = "0 - 0"  # Initialiser le score à 0 - 0
-for minute in range(1, 91):
+#comptage_buts = 0
+#score = "0 - 0"  # Initialiser le score à 0 - 0
+#for minute in range(1, 91):
    # print("Minute :", minute)
-    if random.random() < 0.05:  # Probabilité de 5%  
-        tireur = equipe_a.choisir_tireur()
-        if tireur.tirer():
-            comptage_buts += 1
-            score = f"{comptage_buts} - 0" #f c'est pour formater le score en affichant le nombre de buts de l'équipe A et 0 pour l'équipe B
-            print("But marqué par", tireur.nom, "à la minute", minute)
-print("Score actuel :", score)
+ #   if random.random() < 0.05:  # Probabilité de 5%  
+   #     tireur = equipe_a.choisir_tireur()
+   #     if tireur.tirer():
+   #         comptage_buts += 1
+      #      score = f"{comptage_buts} - 0" #f c'est pour formater le score en affichant le nombre de buts de l'équipe A et 0 pour l'équipe B
+    #        print("But marqué par", tireur.nom, "à la minute", minute)
+#print("Score actuel :", score)
         
             
    
-palmer = Joueur("Palmer", "Défenseur", 28, 1.85, False, 80, 10, 75, 90)
+#palmer = Joueur("Palmer", "Défenseur", 28, 1.85, False, 80, 10, 75, 90)
 
-tentative_tir = 0
-but_marque = False
-while not but_marque:
-    if palmer.tirer():
-        print("Palmer a marqué un but !")
-        but_marque = True
-    else:
-        print("Palmer a raté le tir.")
-    tentative_tir += 1
-print("Il a marqué au bout de :", tentative_tir, "tentatives.")
+#tentative_tir = 0
+#but_marque = False
+#while not but_marque:
+ #   if palmer.tirer():
+      #  print("Palmer a marqué un but !")
+      #  but_marque = True
+   # else:
+   #     print("Palmer a raté le tir.")
+   # tentative_tir += 1
+#print("Il a marqué au bout de :", tentative_tir, "tentatives.")
 
 
-        
-      
+
+match = Match(equipe_a, equipe_b)
+match.jouer()
+print(f"{match.equipe_a.nom} {match.score_a} - {match.score_b} {match.equipe_b.nom}")
+
+
+
+
