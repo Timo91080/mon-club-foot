@@ -75,7 +75,7 @@ class Joueur:
 
     def peut_jouer(self):
         """Determiner si le joueur peut jouer en fonction de son état de blessure."""
-        return not self.blesse
+        return not self.blesse # si 
 
 
     def niveau_joueur(self):
@@ -154,8 +154,11 @@ class Equipe:
 
     def choisir_tireur(self): 
         """Determine qui choisir comme tireur."""
+        joueur_chosi = [joueur for joueur in self.joueurs if joueur.peut_jouer()]  # Liste des joueurs pouvant jouer
+        return random.choice(joueur_chosi)  # Retourner un joueur choisi au hasard parmi
         
-        return random.choice(self.joueurs)  # Choisir un joueur aléatoire parmi les joueurs de l'équipe
+
+       
 
 
 
@@ -192,7 +195,15 @@ class Match:
             else:
                 print("Tir raté par le joueur", tireur.nom, "de l'équipe", equipe.nom, "à la minute", minute)
             
-
+    def resultat(self):
+        """Afficher le résultat du match."""       
+        if self.score_a > self.score_b:
+            return self.equipe_a
+        elif self.score_b > self.score_a:
+            return self.equipe_b
+        else:
+            return None  # Retourner None pour indiquer un match nul
+      
            
              
 
@@ -265,8 +276,9 @@ print("Force de l'équipe :", equipe_b.force_equipe())
 
 match = Match(equipe_a, equipe_b)
 match.jouer()
-print(f"{match.equipe_a.nom} {match.score_a} - {match.score_b} {match.equipe_b.nom}")
-
-
-
-
+gagnant = match.resultat()
+print(f" Score : {match.equipe_a.nom} {match.score_a} - {match.score_b} {match.equipe_b.nom}")
+if gagnant:
+    print(f" Le gagnant est : {gagnant.nom}")
+else:
+    print(" Le match s'est terminé par un match nul")

@@ -6,8 +6,8 @@
 
 | Séance | Contenu | État |
 |---|---|---|
-| 1 | Finir la notion 4 en version courte (les blessés ne tirent pas, résultat du match) | ⏭️ prochaine |
-| 2 | Les dictionnaires (indispensables pour le JSON) | ⏳ |
+| 1 | Finir la notion 4 en version courte (les blessés ne tirent pas, résultat du match) | ✅ 15 décembre |
+| 2 | Les dictionnaires (indispensables pour le JSON) | ⏭️ prochaine |
 | 3 | Plusieurs fichiers et `import` entre eux, `pip` et l'environnement virtuel | ⏳ |
 | 4 | Les annotations de type (`numero: int`, `-> dict`) | ⏳ |
 | 5 | Le web en bref (route, GET/POST, JSON), puis premier FastAPI : `GET /joueurs` | ⏳ |
@@ -49,7 +49,12 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
   - ✅ Partie 2 : ne pas se répéter. Exercice : une méthode `occasion(self, equipe, minute)` appelée deux fois par minute avec `self.occasion(...)`, et le score final avec les noms des équipes dans un seul f-string.
     - ✅ `occasion(self, minute, equipe)` écrite à ma façon : c'est elle qui met le score à jour, avec `if equipe is self.equipe_a:`. `jouer()` passe de 10 lignes copiées-collées à 2 appels. Les messages de but affichent le nom de l'équipe (`equipe.nom`).
     - Score final avec les noms : j'ai d'abord écrit les noms à la main dans le f-string (« Équipe A », puis « PSG »). J'étais fatigué, la solution m'a été donnée : `print(f"{match.equipe_a.nom} {match.score_a} - {match.score_b} {match.equipe_b.nom}")`.
-  - ⏭️ Partie 3, à la prochaine séance : les blessés ne doivent pas tirer (Doué marque alors qu'il est blessé), et le résultat du match (victoire ou nul).
+  - ✅ Partie 3 (séance 1 du parcours accéléré, 15 décembre) : les blessés et le résultat.
+    - `choisir_tireur` ne pioche que parmi les joueurs aptes. D'abord en version boucle (liste vide, `append`, puis `random.choice` après la boucle), puis en compréhension de liste : `[joueur for joueur in self.joueurs if joueur.peut_jouer()]`. Sur 10 matchs, Doué ne marque plus jamais, et 11 buteurs différents marquent.
+    - Bugs en route : un `not` à l'envers (on gardait les blessés), un `return` dans la boucle (toujours le premier joueur apte : seuls Mbappé et Kane marquaient), `liste = joueur` au lieu de `liste.append(joueur)`, et un `return` oublié (`AttributeError: 'NoneType' object has no attribute 'nom'`).
+    - `resultat()` renvoie l'objet `Equipe` gagnant, ou `None` pour un nul (mon choix, valable). D'abord avec des `print` dans la méthode et deux types de retour différents, puis corrigée. En bas du fichier : `gagnant = match.resultat()`, puis `if gagnant:` pour afficher le nom ou « match nul ».
+    - ✅ Question de vérification réussie (avec une relance sur les deux pièges) : `[j.nom for j in equipe_a.joueurs if j.tir > 90]` donne une liste de **noms** (des `str`), `['Messi', 'Ronaldo', 'Haaland', 'Kante']`, sans Mbappé, parce que 90 n'est pas strictement supérieur à 90.
+- ✅ **Étape 3 terminée** (le match) le 15 décembre.
 - L'état détaillé est dans [HISTORIQUE.md](HISTORIQUE.md).
 
 ### Étapes terminées
@@ -124,6 +129,13 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 - **Appeler une autre méthode du même objet** : `self.occasion(minute, self.equipe_a)`. Dans une classe, l'ordre des méthodes n'a pas d'importance, puisque le contenu n'est lu qu'à l'appel.
 - **`is`** : `equipe is self.equipe_a` veut dire « est-ce exactement le même objet ? ».
 - **Chaîne de points dans un f-string** : `f"{match.equipe_a.nom}"` va du match à l'équipe, puis à son nom.
+- **Compréhension de liste** : `[x for x in liste if condition]` construit une nouvelle liste filtrée en une ligne. Elle se lit « garde x, pour chaque x de la liste, si la condition ». Le premier morceau dit **ce qu'on garde** : `[j.nom for j in ...]` donne une liste de noms, pas de joueurs. C'est l'équivalent de : une liste vide, une boucle `for`, un `if`, puis `append`.
+- **Filtrer puis tirer au sort** : on construit d'abord la liste complète des candidats (la boucle entière), et seulement **après**, on tire au sort dedans. Un `return` dans la boucle s'arrêterait au premier candidat.
+- **`=` ou `append`** : `liste = joueur` remplace la liste par le joueur, alors que `liste.append(joueur)` l'ajoute dedans.
+- **Renvoyer plutôt qu'afficher** : une méthode comme `resultat()` renvoie une valeur (`return`), et c'est l'appelant qui décide de l'afficher. C'est indispensable pour FastAPI, qui envoie au navigateur ce que la fonction renvoie. Une méthode renvoie toujours le même genre de valeur (ici, une `Equipe` ou `None`).
+- **Valeur renvoyée perdue** : `match.resultat()` appelé seul, sans `variable = ...`, jette le résultat. Il faut le ranger : `gagnant = match.resultat()`.
+- **`None`** : il veut dire « rien, pas de valeur », par exemple pas de gagnant. Il compte comme faux (`if gagnant:`), et on le teste explicitement avec `is None`.
+- **`AttributeError: 'NoneType' object has no attribute 'nom'`** : la variable vaut `None`, souvent parce qu'une méthode n'a pas de `return`.
 - **Provoquer un bug rare** : pour tester un cas qui arrive rarement (0 but), on force temporairement la valeur (`0` au lieu de `0.05`).
 - **Lire un traceback** : on le lit de bas en haut. La dernière ligne donne le type d'erreur (`NameError` = nom inconnu), les lignes au-dessus donnent le numéro de la ligne fautive.
 

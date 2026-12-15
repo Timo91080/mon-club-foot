@@ -3,7 +3,7 @@
 Ce fichier résume les séances passées, pour pouvoir reprendre le travail sur un autre ordinateur.
 À lire avec [Claude.md](Claude.md) (les règles : Claude est le prof, il ne code pas à ma place) et [PROGRESSION.md](PROGRESSION.md) (les notions apprises et les points à revoir).
 
-Dernière mise à jour : 14 décembre 2026 (notion 4, parties 1 et 2 terminées).
+Dernière mise à jour : 15 décembre 2026 (séance 1 du parcours accéléré terminée, donc l'étape 3 aussi).
 
 Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
@@ -11,18 +11,18 @@ Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
 ## 1. Où on en est exactement
 
-**Étape 3 (le match). Les notions 1, 2 et 3 sont terminées. La notion 4 est en cours : les parties 1 et 2 sont faites, la partie 3 est à faire.**
+**L'étape 3 (le match) est terminée. Parcours accéléré vers FastAPI : la séance 1 est faite, la prochaine est la séance 2 (les dictionnaires).**
 
 | Notion | Contenu | État |
 |---|---|---|
 | 1 | Les conditions (`if` / `elif` / `else`) | ✅ Terminée, questions de vérification réussies |
 | 2 | `import` et le module `random` (`randint`, `random`, `choice`) | ✅ Terminée, question de vérification réussie avec un coup de pouce |
 | 3 | Les boucles sur un nombre de tours (`for` + `range`, puis `while`) | ✅ Terminée, questions de vérification réussies |
-| 4 | La classe `Match` | 🔄 Partie 1 (attribut ou variable locale) ✅, partie 2 (DRY, méthode `occasion`) ✅, partie 3 (les blessés et le résultat du match) **à faire** |
+| 4 | La classe `Match` | ✅ Partie 1 (attribut ou variable locale), partie 2 (DRY, méthode `occasion`), partie 3 (les blessés et le résultat, faite en séance 1 du parcours accéléré) |
 
 **🚀 Nouveau plan (décidé le 14 décembre) : le parcours accéléré vers FastAPI.** J'ai demandé si je pourrais faire du FastAPI, avec pour objectif de **tout comprendre d'ici la fin de la semaine** (pas d'être autonome). On a choisi un parcours de 6 séances qui **remplace l'ordre des étapes 4 à 7** de `Claude.md` :
-1. Finir la notion 4 en version courte (les blessés, le résultat du match). **C'est la prochaine séance.**
-2. Les dictionnaires.
+1. Finir la notion 4 en version courte (les blessés, le résultat du match). ✅ Faite le 15 décembre.
+2. Les dictionnaires. **C'est la prochaine séance.**
 3. Plusieurs fichiers et `import`, puis `pip` et l'environnement virtuel.
 4. Les annotations de type.
 5. Le web en bref, puis premier FastAPI (`GET /joueurs`).
@@ -35,21 +35,20 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
 **Ce qu'il y a dans `joueur.py` aujourd'hui :**
 - `import random` en haut du fichier.
 - Classe `Joueur` : `__init__`, `note_generale`, `peut_jouer` (`return not self.blesse`), `niveau_joueur` (`"Star"`, `"Titulaire"` ou `"Remplaçant"`), `tirer` (`return random.random() < (self.tir / 100)`).
-- Classe `Equipe` : `__init__`, `ajouter_joueur`, `force_equipe` (avec une clause de garde pour une équipe vide), `choisir_tireur` (`return random.choice(self.joueurs)`).
+- Classe `Equipe` : `__init__`, `ajouter_joueur`, `force_equipe` (avec une clause de garde pour une équipe vide), `choisir_tireur`. Cette dernière crée la liste des joueurs aptes avec une compréhension de liste (`[joueur for joueur in self.joueurs if joueur.peut_jouer()]`), puis renvoie `random.choice` sur cette liste.
 - **Classe `Match` (notion 4)**, placée juste après `Equipe` :
   - `__init__(self, equipe_a, equipe_b)` crée `self.equipe_a`, `self.equipe_b`, `self.score_a = 0` et `self.score_b = 0` ;
   - `jouer()` fait `for miniute in range(1,91):` avec deux appels, `self.occasion(miniute, self.equipe_a)` puis `self.occasion(miniute, self.equipe_b)` ;
-  - `occasion(self, minute, equipe)` : 5 % de chances d'occasion, puis `equipe.choisir_tireur()` et `tirer()`. En cas de but, elle met à jour le bon score avec `if equipe is self.equipe_a:` et affiche le buteur et son équipe. Sinon, elle affiche le tir raté. Elle ne renvoie rien.
+  - `occasion(self, minute, equipe)` : 5 % de chances d'occasion, puis `equipe.choisir_tireur()` et `tirer()`. En cas de but, elle met à jour le bon score avec `if equipe is self.equipe_a:` et affiche le buteur et son équipe. Sinon, elle affiche le tir raté. Elle ne renvoie rien ;
+  - `resultat()` renvoie l'objet `Equipe` gagnant, ou `None` en cas de match nul (sans aucun `print`).
 - Ensuite, les tests : `equipe_a` (renommée `"PSG"` : Doué blessé, Mbappé, Dembélé, Messi, Ronaldo, Neymar, Haaland, Kanté), tirage d'un tireur, boucle qui affiche le nom, le niveau et « peut jouer » de chaque joueur, puis `equipe_b` (`"Équipe B"` : Kane, Sterling, Lewandowski, Salah).
 - L'ancien match en vrac (notion 3, `for` + `range`) et le joueur maladroit Palmer (notion 3, `while`) sont **en commentaire**.
-- Tout en bas : `match = Match(equipe_a, equipe_b)`, `match.jouer()`, puis `print(f"{match.equipe_a.nom} {match.score_a} - {match.score_b} {match.equipe_b.nom}")`.
+- Tout en bas : `match = Match(equipe_a, equipe_b)`, `match.jouer()`, `gagnant = match.resultat()`, puis le score affiché avec un f-string qui utilise `.nom`. Enfin, `if gagnant:` affiche le nom du gagnant, et sinon « match nul ».
 - Le haut du fichier contient les anciens exercices des étapes 0 à 2, en commentaire.
 
 **Reste en suspens :**
-- Les modifications du 14 décembre (`joueur.py`, `PROGRESSION.md` et `HISTORIQUE.md`) ne sont **pas encore committées** à la fin de la séance.
-- **Partie 3 de la notion 4** :
-  - `choisir_tireur` peut choisir Doué, qui est blessé (il marque encore dans les matchs simulés). `peut_jouer` existe, mais elle n'est pas encore utilisée pour choisir le tireur ;
-  - le résultat du match (victoire de A, de B, ou nul) n'est pas encore calculé.
+- Les modifications du 15 décembre (`joueur.py`, `PROGRESSION.md` et `HISTORIQUE.md`) ne sont **pas encore committées** à la fin de la séance.
+- Limite connue : si **tous** les joueurs d'une équipe sont blessés, `random.choice` sur une liste vide plantera (`IndexError`). Ce n'est pas traité.
 - Nettoyage facultatif :
   - quelques retraits ne sont pas des multiples de 4 espaces : les `return` de `note_generale`, de `niveau_joueur` et de la clause de garde de `force_equipe`, ainsi que les deux appels à `occasion` dans `jouer()`, qui sont à 15 espaces au lieu de 12 ;
   - `miniute` est une faute de frappe pour `minute` ;
@@ -119,6 +118,19 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
 - Questions réussies : les deux « Score final » identiques (dedans et dehors) prouvent que le score est gardé. Entre les deux blocs d'occasion, seuls `equipe_a`/`equipe_b` et `score_a`/`score_b` changent.
 - **Partie 2, DRY** (comparaison : un seul schéma de corner, avec « côté gauche » ou « côté droit » en paramètre). J'ai écrit `occasion` à ma façon : c'est elle qui choisit le bon score avec `is`, au lieu de laisser `jouer()` le faire. C'est valable. `jouer()` est passée de 10 lignes copiées-collées à 2 appels.
 - Le score final avec les noms : j'ai écrit les noms à la main (« Équipe A », puis « PSG ») sans voir le problème, même après le test du renommage. Fatigué, j'ai demandé la solution, qui m'a été donnée et expliquée : `{match.equipe_a.nom}`. L'argument qui compte : au match retour, un texte écrit à la main afficherait les mauvais noms.
+
+### Parcours accéléré vers FastAPI 🚀
+
+**Séance 1, finir le match (15 décembre) ✅ :**
+- L'organisation de la semaine a été fixée : une séance par jour, de mardi 15 (séance 1) à dimanche 20 (séance 6). Indice précis dès le premier blocage, pas de remarques de style sauf si ça casse, et un commit avec un vrai message à la fin de chaque séance.
+- **Les blessés ne tirent plus** (comparaison : le kiné qui ne garde que les joueurs aptes sur la feuille de match). `choisir_tireur` a été écrit en version boucle, puis en compréhension de liste. C'est la même écriture que la suggestion de VS Code que je n'avais pas comprise à l'étape 2. Bugs en route :
+  - un `not` à l'envers ;
+  - un `return` dans la boucle (seuls Mbappé et Kane marquaient) ;
+  - `liste = joueur` au lieu de `append` ;
+  - un `return` oublié (`'NoneType' object has no attribute 'nom'`).
+  Un squelette en français m'a débloqué.
+- **Le résultat** : `resultat()` affichait d'abord avec des `print` et renvoyait deux types différents. Corrigée : elle renvoie l'objet `Equipe` gagnant ou `None` (mon choix, accepté). L'argument qui m'a convaincu : FastAPI envoie au navigateur ce que la fonction **renvoie**, pas ce qu'elle affiche. Ensuite, le résultat était appelé mais jamais rangé, et donc perdu. Corrigé avec `gagnant = match.resultat()` et `if gagnant:`.
+- Question de vérification réussie après une relance : `[j.nom for j in ...]` garde des noms, et `> 90` exclut Mbappé, qui a 90.
 
 ### Git (en avance sur l'étape 4)
 - J'ai fait mes premiers commits et push depuis VS Code. Les derniers s'appellent « ajout » (10 décembre) et « ajout encore ». Conseil reçu : écrire un message qui dit ce qui a été fait (par exemple « Notion 3 : match sur 90 minutes et tirs de Palmer »).
