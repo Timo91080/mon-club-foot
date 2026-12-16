@@ -1,5 +1,5 @@
 import random 
-
+import json
 
 #Exercices 0-1
 
@@ -87,7 +87,23 @@ class Joueur:
            return "Titulaire"
         else:
            return "Remplaçant"
-    
+
+
+    def en_dict(self):
+        """Convvertir les attributs du joueur en dictionnaire."""
+        return {
+            "nom": self.nom,
+            "poste": self.poste,
+            "age": self.age,
+            "taille": self.taille,
+            "blesse": self.blesse,
+            "vitesse": self.vitesse,
+            "tir": self.tir,
+            "passe": self.passe,
+            "defense": self.defense,
+            "note_generale": self.note_generale(),
+            "niveau_joueur": self.niveau_joueur(),
+        }
 
 doue = Joueur("Doué", "Attaquant", 21, 1.80, True, 85, 85, 81, 70)
 
@@ -157,7 +173,13 @@ class Equipe:
         joueur_chosi = [joueur for joueur in self.joueurs if joueur.peut_jouer()]  # Liste des joueurs pouvant jouer
         return random.choice(joueur_chosi)  # Retourner un joueur choisi au hasard parmi
         
-
+    def en_dict(self):
+        """Convertir les attributs de l'équipe en dictionnaire."""
+        return {
+            "nom": self.nom,
+            "force_equipe": self.force_equipe(),
+            "joueurs": [joueur.en_dict() for joueur in self.joueurs]
+        }
        
 
 
@@ -274,11 +296,37 @@ print("Force de l'équipe :", equipe_b.force_equipe())
 
 
 
-match = Match(equipe_a, equipe_b)
-match.jouer()
-gagnant = match.resultat()
-print(f" Score : {match.equipe_a.nom} {match.score_a} - {match.score_b} {match.equipe_b.nom}")
-if gagnant:
-    print(f" Le gagnant est : {gagnant.nom}")
-else:
-    print(" Le match s'est terminé par un match nul")
+#match = Match(equipe_a, equipe_b)
+#match.jouer()
+#gagnant = match.resultat()
+#print(f" Score : {match.equipe_a.nom} {match.score_a} - {match.score_b} {match.equipe_b.nom}")
+#if gagnant:
+ #   print(f" Le gagnant est : {gagnant.nom}")
+#else:
+  #  print(" Le match s'est terminé par un match nul")
+
+
+
+points = {equipe_a.nom: 0, equipe_b.nom: 0} 
+
+
+for _ in range(10):  # Simuler 10 matchs 
+     match = Match(equipe_a, equipe_b)
+     match.jouer()
+     gagnant = match.resultat()
+
+
+     if gagnant:
+         points[gagnant.nom] += 3
+         print(f" Le gagnant est : {gagnant.nom}")
+     else:
+         points[equipe_a.nom] += 1
+         points[equipe_b.nom] += 1
+         print("Match nul entre", equipe_a.nom, "et", equipe_b.nom)
+
+print("Points après 10 matchs :")
+for nom, pts in points.items(): 
+    print(f"{nom} : {pts} points")
+
+print(equipe_a.en_dict())
+print(json.dumps(equipe_b.en_dict(), indent=2, ensure_ascii=False))

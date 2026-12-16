@@ -7,8 +7,8 @@
 | Séance | Contenu | État |
 |---|---|---|
 | 1 | Finir la notion 4 en version courte (les blessés ne tirent pas, résultat du match) | ✅ 15 décembre |
-| 2 | Les dictionnaires (indispensables pour le JSON) | ⏭️ prochaine |
-| 3 | Plusieurs fichiers et `import` entre eux, `pip` et l'environnement virtuel | ⏳ |
+| 2 | Les dictionnaires (indispensables pour le JSON) | ✅ 16 décembre |
+| 3 | Plusieurs fichiers et `import` entre eux, `pip` et l'environnement virtuel | ⏭️ prochaine |
 | 4 | Les annotations de type (`numero: int`, `-> dict`) | ⏳ |
 | 5 | Le web en bref (route, GET/POST, JSON), puis premier FastAPI : `GET /joueurs` | ⏳ |
 | 6 | Pydantic et `POST` : créer un joueur, lancer un match depuis le navigateur | ⏳ |
@@ -16,9 +16,22 @@
 Mis de côté pour plus tard : SQLite (les données restent en mémoire), le mercato, les tests et le calendrier complet du championnat.
 Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais je serai moins à l'aise pour écrire seul.
 
-## Étape en cours
+## Où j'en suis
 
-**Étape 3 : le match** (conditions, boucles, module `random`).
+**Parcours accéléré : les séances 1 et 2 sont faites. La prochaine est la séance 3 (plusieurs fichiers, `import`, `pip` et l'environnement virtuel).**
+
+### Séance 2 : les dictionnaires (16 décembre) ✅
+
+- **Partie A, un mini-championnat** : `points = {equipe_a.nom: 0, equipe_b.nom: 0}`, puis 10 matchs dans `for _ in range(10):` avec un **nouveau** `Match` à chaque tour. On fait `points[gagnant.nom] += 3`, ou `+= 1` pour chaque équipe en cas de nul, puis on affiche le classement avec `for nom, pts in points.items():`. Ça a marché du premier coup.
+  - Astuce de vérification : une victoire distribue 3 points et un nul 2, donc sur 10 matchs le total est entre 20 et 30.
+  - ✅ Question réussie : avec un seul `Match` créé avant la boucle, les scores s'additionneraient d'un match à l'autre (`self.score_a = 0` n'est exécuté qu'une fois, dans `__init__`).
+- **Partie B, la fiche d'un objet en dictionnaire** : `Joueur.en_dict()` (tous les attributs, plus `note_generale()` et `niveau_joueur()`), et `Equipe.en_dict()` avec `"joueurs": [joueur.en_dict() for joueur in self.joueurs]`. Affichage avec `json.dumps(..., indent=2, ensure_ascii=False)`.
+  - Oublis corrigés : la note et le niveau manquaient (un point de la consigne sauté), `equipe_b.en_dict()` était appelé sans être affiché (la valeur était perdue, le même piège que `resultat()` la veille), et `import json` était en bas du fichier.
+  - ✅ Question réussie : en Python, les guillemets sont simples, en JSON doubles. `True` devient `true` (et `None` devient `null`).
+
+### Étape 3 : le match (terminée le 15 décembre)
+
+(conditions, boucles, module `random`)
 
 - ✅ Notion 1 terminée : les conditions (`if` / `elif` / `else`).
   - ✅ Points 1 et 2 de l'exercice : `force_equipe` avec une clause de garde, et la méthode `niveau_joueur`.
@@ -136,6 +149,13 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 - **Valeur renvoyée perdue** : `match.resultat()` appelé seul, sans `variable = ...`, jette le résultat. Il faut le ranger : `gagnant = match.resultat()`.
 - **`None`** : il veut dire « rien, pas de valeur », par exemple pas de gagnant. Il compte comme faux (`if gagnant:`), et on le teste explicitement avec `is None`.
 - **`AttributeError: 'NoneType' object has no attribute 'nom'`** : la variable vaut `None`, souvent parce qu'une méthode n'a pas de `return`.
+- **Dictionnaire** : `{"nom": "Messi", "tir": 92}` range les valeurs par **clé** (une étiquette), et pas par position. On lit avec `d["nom"]`, on modifie ou on ajoute avec `d["cle"] = valeur`, et on fait `d["cle"] += 3` pour un compteur. `"cle" in d` cherche parmi les clés.
+- **`KeyError` et `.get()`** : `d["absente"]` plante, alors que `d.get("absente", defaut)` renvoie la valeur par défaut.
+- **`.items()`** : `for cle, valeur in d.items():` donne la clé et la valeur à chaque tour.
+- **Structures imbriquées** : un dictionnaire peut contenir des listes de dictionnaires (`stade["tribunes"][1]["nom"]`). C'est la structure du JSON.
+- **Un dictionnaire ne contient que des valeurs** : pas de méthodes. Pour y mettre la note, on range le **résultat** de l'appel : `"note_generale": self.note_generale()`.
+- **JSON** : c'est le format universel d'échange de données, et il s'écrit presque comme un dictionnaire Python. `json.dumps(d, indent=2, ensure_ascii=False)` transforme un dictionnaire en texte JSON. Différences : en JSON, les guillemets sont toujours doubles, et on écrit `true` / `false` / `null` au lieu de `True` / `False` / `None`. FastAPI fera cette conversion tout seul.
+- **Les `import` en haut du fichier** : c'est la convention, on regroupe `import random` et `import json` tout en haut.
 - **Provoquer un bug rare** : pour tester un cas qui arrive rarement (0 but), on force temporairement la valeur (`0` au lieu de `0.05`).
 - **Lire un traceback** : on le lit de bas en haut. La dernière ligne donne le type d'erreur (`NameError` = nom inconnu), les lignes au-dessus donnent le numéro de la ligne fautive.
 
@@ -165,4 +185,5 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 - **Les cases d'un objet** : je pensais que `match.jouer` et `match.score_final` étaient des cases de la feuille de match. Les vraies cases sont les `self.xxx = ...` de `__init__` (`match.score_a`, `match.score_b`), et `jouer` est une action.
 - **Méthode trop indentée** : `def jouer` placé dans `__init__` devient une fonction cachée dedans, pas une méthode. Tous les `def` d'une classe sont au même niveau (4 espaces).
 - **Texte écrit en dur ou valeur de l'objet** : écrire `"PSG"` à la main dans un f-string marche pour un seul match, mais l'affichage ne suit pas si le nom change ou si les équipes sont inversées (match retour). Il faut demander le nom à l'objet : `{match.equipe_a.nom}`. Je n'ai pas vu le problème seul.
+- **Appeler sans récupérer** (2 fois de suite : `match.resultat()` le 15, puis `equipe_b.en_dict()` le 16) : une méthode qui **renvoie** une valeur doit être rangée dans une variable ou affichée, sinon le résultat est perdu. Il faut se demander : « qui reçoit ce que la méthode renvoie ? »
 - **Créer un objet puis appeler ses méthodes** : j'avais oublié de créer l'objet `Equipe`, et j'ai d'abord écrit le code d'utilisation **dans** la classe au lieu d'en dessous.

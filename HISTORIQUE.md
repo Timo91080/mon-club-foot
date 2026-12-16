@@ -3,7 +3,7 @@
 Ce fichier résume les séances passées, pour pouvoir reprendre le travail sur un autre ordinateur.
 À lire avec [Claude.md](Claude.md) (les règles : Claude est le prof, il ne code pas à ma place) et [PROGRESSION.md](PROGRESSION.md) (les notions apprises et les points à revoir).
 
-Dernière mise à jour : 15 décembre 2026 (séance 1 du parcours accéléré terminée, donc l'étape 3 aussi).
+Dernière mise à jour : 16 décembre 2026 (séance 2 du parcours accéléré terminée : les dictionnaires).
 
 Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
@@ -11,7 +11,7 @@ Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
 ## 1. Où on en est exactement
 
-**L'étape 3 (le match) est terminée. Parcours accéléré vers FastAPI : la séance 1 est faite, la prochaine est la séance 2 (les dictionnaires).**
+**L'étape 3 (le match) est terminée. Parcours accéléré vers FastAPI : les séances 1 et 2 sont faites, la prochaine est la séance 3 (plusieurs fichiers, `import`, `pip` et l'environnement virtuel).**
 
 | Notion | Contenu | État |
 |---|---|---|
@@ -22,8 +22,8 @@ Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
 **🚀 Nouveau plan (décidé le 14 décembre) : le parcours accéléré vers FastAPI.** J'ai demandé si je pourrais faire du FastAPI, avec pour objectif de **tout comprendre d'ici la fin de la semaine** (pas d'être autonome). On a choisi un parcours de 6 séances qui **remplace l'ordre des étapes 4 à 7** de `Claude.md` :
 1. Finir la notion 4 en version courte (les blessés, le résultat du match). ✅ Faite le 15 décembre.
-2. Les dictionnaires. **C'est la prochaine séance.**
-3. Plusieurs fichiers et `import`, puis `pip` et l'environnement virtuel.
+2. Les dictionnaires. ✅ Faite le 16 décembre.
+3. Plusieurs fichiers et `import`, puis `pip` et l'environnement virtuel. **C'est la prochaine séance.**
 4. Les annotations de type.
 5. Le web en bref, puis premier FastAPI (`GET /joueurs`).
 6. Pydantic et `POST` (créer un joueur, lancer un match depuis le navigateur).
@@ -33,8 +33,9 @@ Mis de côté pour plus tard : SQLite, le mercato, les tests et le calendrier co
 Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre. Maintenant je comprends facilement, et je veux aller vers les API.
 
 **Ce qu'il y a dans `joueur.py` aujourd'hui :**
-- `import random` en haut du fichier.
-- Classe `Joueur` : `__init__`, `note_generale`, `peut_jouer` (`return not self.blesse`), `niveau_joueur` (`"Star"`, `"Titulaire"` ou `"Remplaçant"`), `tirer` (`return random.random() < (self.tir / 100)`).
+- `import random` et `import json` en haut du fichier.
+- Classe `Joueur` : `__init__`, `note_generale`, `peut_jouer` (`return not self.blesse`), `niveau_joueur` (`"Star"`, `"Titulaire"` ou `"Remplaçant"`), `tirer` (`return random.random() < (self.tir / 100)`), `en_dict()` (tous les attributs, plus `note_generale` et `niveau_joueur`).
+- Classe `Equipe` : elle a aussi une méthode `en_dict()` qui renvoie `{"nom", "force_equipe", "joueurs": [joueur.en_dict() for joueur in self.joueurs]}`.
 - Classe `Equipe` : `__init__`, `ajouter_joueur`, `force_equipe` (avec une clause de garde pour une équipe vide), `choisir_tireur`. Cette dernière crée la liste des joueurs aptes avec une compréhension de liste (`[joueur for joueur in self.joueurs if joueur.peut_jouer()]`), puis renvoie `random.choice` sur cette liste.
 - **Classe `Match` (notion 4)**, placée juste après `Equipe` :
   - `__init__(self, equipe_a, equipe_b)` crée `self.equipe_a`, `self.equipe_b`, `self.score_a = 0` et `self.score_b = 0` ;
@@ -43,7 +44,11 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
   - `resultat()` renvoie l'objet `Equipe` gagnant, ou `None` en cas de match nul (sans aucun `print`).
 - Ensuite, les tests : `equipe_a` (renommée `"PSG"` : Doué blessé, Mbappé, Dembélé, Messi, Ronaldo, Neymar, Haaland, Kanté), tirage d'un tireur, boucle qui affiche le nom, le niveau et « peut jouer » de chaque joueur, puis `equipe_b` (`"Équipe B"` : Kane, Sterling, Lewandowski, Salah).
 - L'ancien match en vrac (notion 3, `for` + `range`) et le joueur maladroit Palmer (notion 3, `while`) sont **en commentaire**.
-- Tout en bas : `match = Match(equipe_a, equipe_b)`, `match.jouer()`, `gagnant = match.resultat()`, puis le score affiché avec un f-string qui utilise `.nom`. Enfin, `if gagnant:` affiche le nom du gagnant, et sinon « match nul ».
+- Tout en bas :
+  - le test d'un seul match (`gagnant = match.resultat()`, puis `if gagnant:`) est **en commentaire** ;
+  - un **mini-championnat** : `points = {equipe_a.nom: 0, equipe_b.nom: 0}`, 10 matchs avec un nouveau `Match` à chaque tour (3 points par victoire, 1 par nul), puis le classement affiché avec `.items()` ;
+  - `print(equipe_a.en_dict())`, puis `print(json.dumps(equipe_b.en_dict(), indent=2, ensure_ascii=False))`.
+- Le fichier fait maintenant plus de 330 lignes, dont beaucoup de commentaires. La séance 3 servira à le découper en plusieurs fichiers.
 - Le haut du fichier contient les anciens exercices des étapes 0 à 2, en commentaire.
 
 **Reste en suspens :**
@@ -132,6 +137,13 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
 - **Le résultat** : `resultat()` affichait d'abord avec des `print` et renvoyait deux types différents. Corrigée : elle renvoie l'objet `Equipe` gagnant ou `None` (mon choix, accepté). L'argument qui m'a convaincu : FastAPI envoie au navigateur ce que la fonction **renvoie**, pas ce qu'elle affiche. Ensuite, le résultat était appelé mais jamais rangé, et donc perdu. Corrigé avec `gagnant = match.resultat()` et `if gagnant:`.
 - Question de vérification réussie après une relance : `[j.nom for j in ...]` garde des noms, et `> 90` exclut Mbappé, qui a 90.
 
+**Séance 2, les dictionnaires (16 décembre) ✅ :**
+- J'avais commité la séance 1 avec le message « seance 1 ». Durée conseillée : environ 1 h 30 à 2 h par jour, mieux vaut concentré que fatigué.
+- Le concept (comparaison : des casiers avec le nom du joueur dessus, au lieu de casiers numérotés) : clés, `KeyError`, `.get()`, `in`, `.items()`. Et pourquoi c'est indispensable : le JSON s'écrit presque comme un dictionnaire, et FastAPI fait la conversion.
+- **Partie A, le mini-championnat** sur 10 matchs avec un dictionnaire `points` : réussi du premier coup. Question réussie : un seul `Match` réutilisé additionnerait les scores, parce que `__init__` ne s'exécute qu'une fois.
+- **Partie B, `en_dict()`** pour `Joueur` et `Equipe` (une compréhension de liste qui appelle `en_dict()` sur chaque joueur), puis `json.dumps`. J'avais oublié la note et le niveau (consigne), laissé `equipe_b.en_dict()` sans `print` (valeur perdue, le même piège que la veille) et mis `import json` en bas. Tout a été corrigé.
+- Question réussie : les guillemets simples deviennent doubles, et `True` devient `true` en JSON.
+
 ### Git (en avance sur l'étape 4)
 - J'ai fait mes premiers commits et push depuis VS Code. Les derniers s'appellent « ajout » (10 décembre) et « ajout encore ». Conseil reçu : écrire un message qui dit ce qui a été fait (par exemple « Notion 3 : match sur 90 minutes et tirs de Palmer »).
 - Problème rencontré : le commit semblait « lent ». En fait, Git attendait le message dans l'onglet `COMMIT_EDITMSG`. Il faut écrire le message sur la ligne 1, **sans `#`**, enregistrer puis fermer l'onglet.
@@ -159,6 +171,7 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
 - **Classe, objet et liste** : je confonds parfois à qui appartient une méthode (`equipe_a.niveau_joueur()`, `equipe_a.joueurs.nom`), ou la case d'un objet avec une de ses méthodes (`match.jouer` pris pour une case de la feuille de match).
 - **Le texte écrit à la main** : je ne vois pas encore seul qu'un nom écrit en dur (`"PSG"`) ne suivra pas l'objet. Il faut se demander : « est-ce que ça marche encore pour un autre match ? »
 - **Variable ou appel de fonction** : bien vérifier que je sais si une ligne refait une action ou relit un résultat déjà rangé.
+- **Appeler sans récupérer** : j'appelle une méthode qui renvoie une valeur sans la ranger ni l'afficher (`match.resultat()`, puis `equipe_b.en_dict()`). Il faut se demander : « qui reçoit ce qu'elle renvoie ? »
 - **Je réponds souvent « quoi » sans « pourquoi »** aux questions de vérification. Il faut me redemander l'explication (c'est encore arrivé à la notion 3).
 - **Je saute parfois des points de la consigne** ou j'oublie de tester ce que je viens d'écrire.
 - **Les suggestions automatiques** de VS Code et le bouton ✨ : penser à écrire mon code et mes messages de commit moi-même.
