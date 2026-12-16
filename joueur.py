@@ -1,5 +1,6 @@
 import random 
-import json
+
+
 
 #Exercices 0-1
 
@@ -105,13 +106,6 @@ class Joueur:
             "niveau_joueur": self.niveau_joueur(),
         }
 
-doue = Joueur("Doué", "Attaquant", 21, 1.80, True, 85, 85, 81, 70)
-
-mbappe = Joueur("Mbappé", "Attaquant", 25, 1.78, False, 95, 90, 85, 60)
-dembele = Joueur("Dembélé", "Attaquant", 26, 1.78, False, 90, 88, 82, 65)
-messi = Joueur("Messi", "Attaquant", 36, 1.70, False, 85, 92, 91, 40)
-ronaldo = Joueur("Ronaldo", "Attaquant", 39, 1.87, False, 88, 93, 81, 45)
-neymar = Joueur("Neymar", "Attaquant", 32, 1.75, False, 91, 85, 87, 50)
 
 
 
@@ -146,126 +140,9 @@ neymar = Joueur("Neymar", "Attaquant", 32, 1.75, False, 91, 85, 87, 50)
 #print(titulaires)  # Affiche la liste complète des joueurs
 
 
-class Equipe:
-    """Classe représentant une équipe de football."""
-    def __init__(self, nom):
-        """Initialiser les attributs de l'équipe."""
-        self.nom = nom
-        self.joueurs = []
-
-    def ajouter_joueur(self, joueur):
-        """Ajouter un joueur à l'équipe."""
-        self.joueurs.append(joueur)
- 
-    def force_equipe(self):
-        """Calculer la force de l'équipe en fonction des notes générales des joueurs."""
-
-        if not self.joueurs:  # Vérifier si la liste des joueurs est vide
-               return 0  # Éviter la division par zéro si l'équipe n'a pas de joueurs
-        total_notes = 0  
-        for joueur in self.joueurs:
-            total_notes += joueur.note_generale()  
-        return total_notes / len(self.joueurs)  
-
-
-    def choisir_tireur(self): 
-        """Determine qui choisir comme tireur."""
-        joueur_chosi = [joueur for joueur in self.joueurs if joueur.peut_jouer()]  # Liste des joueurs pouvant jouer
-        return random.choice(joueur_chosi)  # Retourner un joueur choisi au hasard parmi
-        
-    def en_dict(self):
-        """Convertir les attributs de l'équipe en dictionnaire."""
-        return {
-            "nom": self.nom,
-            "force_equipe": self.force_equipe(),
-            "joueurs": [joueur.en_dict() for joueur in self.joueurs]
-        }
-       
-
-
-
-
-class Match:
-    """Classe représentant un match de football."""
-    def __init__(self, equipe_a, equipe_b):
-        """Initialiser les attributs du match."""
-        self.equipe_a = equipe_a
-        self.equipe_b = equipe_b
-        self.score_a = 0
-        self.score_b = 0
-
-
-    def jouer(self):
-        """simuler le déroulement du match et déterminer le score final."""
-        for miniute in range(1,91):
-               self.occasion(miniute, self.equipe_a)
-               self.occasion(miniute, self.equipe_b)
-
-
-
-    def  occasion(self,minute,equipe):
-        """Simuler une occasion de but pour une équipe à une minute donnée."""
-        if random.random() < 0.05:  # Probabilité de 5%
-            tireur = equipe.choisir_tireur()
-            if tireur.tirer():
-                if equipe is self.equipe_a:
-                    self.score_a += 1
-                else:
-                    self.score_b += 1
-                print("But marqué par le joueur", tireur.nom, "de l'équipe", equipe.nom, "à la minute", minute)
-              
-            else:
-                print("Tir raté par le joueur", tireur.nom, "de l'équipe", equipe.nom, "à la minute", minute)
-            
-    def resultat(self):
-        """Afficher le résultat du match."""       
-        if self.score_a > self.score_b:
-            return self.equipe_a
-        elif self.score_b > self.score_a:
-            return self.equipe_b
-        else:
-            return None  # Retourner None pour indiquer un match nul
-      
-           
-             
-
-
 
 
     
-equipe_a = Equipe("PSG")
-equipe_a.ajouter_joueur(doue)
-equipe_a.ajouter_joueur(mbappe)
-equipe_a.ajouter_joueur(dembele)
-equipe_a.ajouter_joueur(messi)
-equipe_a.ajouter_joueur(ronaldo)
-equipe_a.ajouter_joueur(neymar) 
-equipe_a.ajouter_joueur(Joueur("Haaland", "Attaquant", 23, 1.94, False, 92, 91, 80, 55))
-equipe_a.ajouter_joueur(Joueur("Kante", "Milieu", 32, 1.68, False, 92, 93, 95, 90))
-
-
-print("Nom de l'équipe :", equipe_a.nom)
-print("Force de l'équipe :", equipe_a.force_equipe())
-tireur = equipe_a.choisir_tireur()
-
-print("Tireur choisi :", tireur.nom, ":", "Peut marquer :", tireur.tirer())
-
-
-for joueur in equipe_a.joueurs:
-    print("Nom du joueur :", joueur.nom, ":", "Niveau :", joueur.niveau_joueur(), ":", "Peut jouer :", joueur.peut_jouer())
-
-
-
-equipe_b = Equipe("Équipe B")
-equipe_b.ajouter_joueur(Joueur("Kane", "Attaquant", 25, 1.78, False, 95, 90, 85, 60))
-equipe_b.ajouter_joueur(Joueur("Sterling", "Attaquant", 26, 1.78, False, 90, 88, 82, 65))
-equipe_b.ajouter_joueur(Joueur("Lewandowski", "Attaquant", 36, 1.70, False, 85, 92, 91, 40))
-equipe_b.ajouter_joueur(Joueur("Salah", "Attaquant", 29, 1.87, False, 88, 93, 81, 45))
-print("Nom de l'équipe :", equipe_b.nom)
-print("Force de l'équipe :", equipe_b.force_equipe())
-
-
-
 
 #comptage_buts = 0
 #score = "0 - 0"  # Initialiser le score à 0 - 0
@@ -307,26 +184,3 @@ print("Force de l'équipe :", equipe_b.force_equipe())
 
 
 
-points = {equipe_a.nom: 0, equipe_b.nom: 0} 
-
-
-for _ in range(10):  # Simuler 10 matchs 
-     match = Match(equipe_a, equipe_b)
-     match.jouer()
-     gagnant = match.resultat()
-
-
-     if gagnant:
-         points[gagnant.nom] += 3
-         print(f" Le gagnant est : {gagnant.nom}")
-     else:
-         points[equipe_a.nom] += 1
-         points[equipe_b.nom] += 1
-         print("Match nul entre", equipe_a.nom, "et", equipe_b.nom)
-
-print("Points après 10 matchs :")
-for nom, pts in points.items(): 
-    print(f"{nom} : {pts} points")
-
-print(equipe_a.en_dict())
-print(json.dumps(equipe_b.en_dict(), indent=2, ensure_ascii=False))

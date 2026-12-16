@@ -3,7 +3,7 @@
 Ce fichier résume les séances passées, pour pouvoir reprendre le travail sur un autre ordinateur.
 À lire avec [Claude.md](Claude.md) (les règles : Claude est le prof, il ne code pas à ma place) et [PROGRESSION.md](PROGRESSION.md) (les notions apprises et les points à revoir).
 
-Dernière mise à jour : 16 décembre 2026 (séance 2 du parcours accéléré terminée : les dictionnaires).
+Dernière mise à jour : 16 décembre 2026 (séance 2 terminée, et partie A de la séance 3 : le code est découpé en plusieurs fichiers).
 
 Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
@@ -11,7 +11,7 @@ Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
 ## 1. Où on en est exactement
 
-**L'étape 3 (le match) est terminée. Parcours accéléré vers FastAPI : les séances 1 et 2 sont faites, la prochaine est la séance 3 (plusieurs fichiers, `import`, `pip` et l'environnement virtuel).**
+**L'étape 3 (le match) est terminée. Parcours accéléré vers FastAPI : les séances 1 et 2 sont faites, et la partie A de la séance 3 (plusieurs fichiers) aussi. Prochaine étape : la partie B de la séance 3 (`pip`, l'environnement virtuel, installer FastAPI).**
 
 | Notion | Contenu | État |
 |---|---|---|
@@ -23,7 +23,7 @@ Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 **🚀 Nouveau plan (décidé le 14 décembre) : le parcours accéléré vers FastAPI.** J'ai demandé si je pourrais faire du FastAPI, avec pour objectif de **tout comprendre d'ici la fin de la semaine** (pas d'être autonome). On a choisi un parcours de 6 séances qui **remplace l'ordre des étapes 4 à 7** de `Claude.md` :
 1. Finir la notion 4 en version courte (les blessés, le résultat du match). ✅ Faite le 15 décembre.
 2. Les dictionnaires. ✅ Faite le 16 décembre.
-3. Plusieurs fichiers et `import`, puis `pip` et l'environnement virtuel. **C'est la prochaine séance.**
+3. Plusieurs fichiers et `import`, puis `pip` et l'environnement virtuel. La partie A (fichiers) est ✅. **La partie B (`pip`, environnement virtuel) est la prochaine étape.**
 4. Les annotations de type.
 5. Le web en bref, puis premier FastAPI (`GET /joueurs`).
 6. Pydantic et `POST` (créer un joueur, lancer un match depuis le navigateur).
@@ -32,27 +32,24 @@ Mis de côté pour plus tard : SQLite, le mercato, les tests et le calendrier co
 
 Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre. Maintenant je comprends facilement, et je veux aller vers les API.
 
-**Ce qu'il y a dans `joueur.py` aujourd'hui :**
-- `import random` et `import json` en haut du fichier.
-- Classe `Joueur` : `__init__`, `note_generale`, `peut_jouer` (`return not self.blesse`), `niveau_joueur` (`"Star"`, `"Titulaire"` ou `"Remplaçant"`), `tirer` (`return random.random() < (self.tir / 100)`), `en_dict()` (tous les attributs, plus `note_generale` et `niveau_joueur`).
-- Classe `Equipe` : elle a aussi une méthode `en_dict()` qui renvoie `{"nom", "force_equipe", "joueurs": [joueur.en_dict() for joueur in self.joueurs]}`.
-- Classe `Equipe` : `__init__`, `ajouter_joueur`, `force_equipe` (avec une clause de garde pour une équipe vide), `choisir_tireur`. Cette dernière crée la liste des joueurs aptes avec une compréhension de liste (`[joueur for joueur in self.joueurs if joueur.peut_jouer()]`), puis renvoie `random.choice` sur cette liste.
-- **Classe `Match` (notion 4)**, placée juste après `Equipe` :
+**Le code est découpé en 4 fichiers (depuis le 16 décembre, séance 3A). On lance le projet avec `python main.py`.**
+
+- **`joueur.py`** (l'effectif) : `import random`, puis la classe `Joueur` : `__init__`, `note_generale`, `peut_jouer` (`return not self.blesse`), `niveau_joueur` (`"Star"`, `"Titulaire"` ou `"Remplaçant"`), `tirer` (`return random.random() < (self.tir / 100)`) et `en_dict()` (tous les attributs, plus `note_generale` et `niveau_joueur`). Le haut du fichier contient encore les vieux exercices des étapes 0 à 2 en commentaire (environ 75 lignes, qu'on peut supprimer).
+- **`equipe.py`** (le staff) : `import random`, puis la classe `Equipe` : `__init__`, `ajouter_joueur`, `force_equipe` (avec une clause de garde pour une équipe vide), `choisir_tireur` (une compréhension de liste qui garde les joueurs aptes, puis `random.choice`) et `en_dict()` (`{"nom", "force_equipe", "joueurs": [joueur.en_dict() for joueur in self.joueurs]}`). En bas, un test protégé par `if __name__ == "__main__":` affiche « Test du staff ».
+- **`match.py`** (l'arbitrage) : `import random`, puis la classe `Match` :
   - `__init__(self, equipe_a, equipe_b)` crée `self.equipe_a`, `self.equipe_b`, `self.score_a = 0` et `self.score_b = 0` ;
   - `jouer()` fait `for miniute in range(1,91):` avec deux appels, `self.occasion(miniute, self.equipe_a)` puis `self.occasion(miniute, self.equipe_b)` ;
-  - `occasion(self, minute, equipe)` : 5 % de chances d'occasion, puis `equipe.choisir_tireur()` et `tirer()`. En cas de but, elle met à jour le bon score avec `if equipe is self.equipe_a:` et affiche le buteur et son équipe. Sinon, elle affiche le tir raté. Elle ne renvoie rien ;
-  - `resultat()` renvoie l'objet `Equipe` gagnant, ou `None` en cas de match nul (sans aucun `print`).
-- Ensuite, les tests : `equipe_a` (renommée `"PSG"` : Doué blessé, Mbappé, Dembélé, Messi, Ronaldo, Neymar, Haaland, Kanté), tirage d'un tireur, boucle qui affiche le nom, le niveau et « peut jouer » de chaque joueur, puis `equipe_b` (`"Équipe B"` : Kane, Sterling, Lewandowski, Salah).
-- L'ancien match en vrac (notion 3, `for` + `range`) et le joueur maladroit Palmer (notion 3, `while`) sont **en commentaire**.
-- Tout en bas :
-  - le test d'un seul match (`gagnant = match.resultat()`, puis `if gagnant:`) est **en commentaire** ;
-  - un **mini-championnat** : `points = {equipe_a.nom: 0, equipe_b.nom: 0}`, 10 matchs avec un nouveau `Match` à chaque tour (3 points par victoire, 1 par nul), puis le classement affiché avec `.items()` ;
-  - `print(equipe_a.en_dict())`, puis `print(json.dumps(equipe_b.en_dict(), indent=2, ensure_ascii=False))`.
-- Le fichier fait maintenant plus de 330 lignes, dont beaucoup de commentaires. La séance 3 servira à le découper en plusieurs fichiers.
-- Le haut du fichier contient les anciens exercices des étapes 0 à 2, en commentaire.
+  - `occasion(self, minute, equipe)` : 5 % de chances d'occasion, puis `equipe.choisir_tireur()` et `tirer()`. En cas de but, elle met à jour le bon score avec `if equipe is self.equipe_a:` et affiche le buteur et son équipe. Sinon, elle affiche le tir raté ;
+  - `resultat()` renvoie l'objet `Equipe` gagnant, ou `None` en cas de match nul.
+- **`main.py`** (le président) : `from joueur import Joueur`, `from equipe import Equipe`, `from match import Match` et `import json`. Ensuite :
+  - il crée les joueurs ;
+  - il crée `equipe_a` (`"PSG"` : Doué blessé, Mbappé, Dembélé, Messi, Ronaldo, Neymar, Haaland, Kanté) et `equipe_b` (`"Équipe B"` : Kane, Sterling, Lewandowski, Salah), avec quelques affichages de test ;
+  - il lance le **mini-championnat** : `points = {equipe_a.nom: 0, equipe_b.nom: 0}`, 10 matchs avec un nouveau `Match` à chaque tour (3 points par victoire, 1 par nul), puis le classement affiché avec `.items()` ;
+  - il affiche `print(equipe_a.en_dict())`, puis `print(json.dumps(equipe_b.en_dict(), indent=2, ensure_ascii=False))`.
+- L'ancien match en vrac et Palmer (notion 3) ont disparu du code actif. On les retrouve dans l'historique Git.
 
 **Reste en suspens :**
-- Les modifications du 15 décembre (`joueur.py`, `PROGRESSION.md` et `HISTORIQUE.md`) ne sont **pas encore committées** à la fin de la séance.
+- Le découpage en fichiers (séance 3A) n'est **pas encore committé**. Le dernier commit est « Seance 2 ».
 - Limite connue : si **tous** les joueurs d'une équipe sont blessés, `random.choice` sur une liste vide plantera (`IndexError`). Ce n'est pas traité.
 - Nettoyage facultatif :
   - quelques retraits ne sont pas des multiples de 4 espaces : les `return` de `note_generale`, de `niveau_joueur` et de la clause de garde de `force_equipe`, ainsi que les deux appels à `occasion` dans `jouer()`, qui sont à 15 espaces au lieu de 12 ;
@@ -143,6 +140,18 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
 - **Partie A, le mini-championnat** sur 10 matchs avec un dictionnaire `points` : réussi du premier coup. Question réussie : un seul `Match` réutilisé additionnerait les scores, parce que `__init__` ne s'exécute qu'une fois.
 - **Partie B, `en_dict()`** pour `Joueur` et `Equipe` (une compréhension de liste qui appelle `en_dict()` sur chaque joueur), puis `json.dumps`. J'avais oublié la note et le niveau (consigne), laissé `equipe_b.en_dict()` sans `print` (valeur perdue, le même piège que la veille) et mis `import json` en bas. Tout a été corrigé.
 - Question réussie : les guillemets simples deviennent doubles, et `True` devient `true` en JSON.
+
+**Séance 3, partie A, plusieurs fichiers (16 décembre, le même jour que la séance 2) ✅ :**
+- Le concept (comparaison : les services du club, et le président qui les appelle) : un fichier = un module, `from equipe import Equipe`, et le piège de Python : **importer un fichier l'exécute en entier**, d'où `if __name__ == "__main__":`.
+- Premier découpage, avec beaucoup d'erreurs :
+  - un **import circulaire** (`joueur.py` importait `Equipe` et `Match`, qui importaient `Joueur`) ;
+  - les joueurs créés dans `joueur.py`, donc `NameError` sur `doue` dans `main.py` ;
+  - `from pytest import Class` et `import pytest` ajoutés par une suggestion de VS Code ;
+  - `equipe_a` créée deux fois ;
+  - une ligne indentée par erreur.
+  Tout a été corrigé avec la règle « chaque fichier importe ce qu'il utilise lui-même ».
+- J'ai été coincé dans le Python interactif (`>>>`) après un Shift + Entrée. On en sort avec `exit()`.
+- Le test de `__name__` : je pensais que « Test du staff » ne s'affichait pas sans le `if`, mais il était en première ligne, au-dessus de 190 lignes (Claude l'a montré sur une copie des fichiers). ✅ Question réussie : c'est la première ligne de `main.py` qui importe `equipe`.
 
 ### Git (en avance sur l'étape 4)
 - J'ai fait mes premiers commits et push depuis VS Code. Les derniers s'appellent « ajout » (10 décembre) et « ajout encore ». Conseil reçu : écrire un message qui dit ce qui a été fait (par exemple « Notion 3 : match sur 90 minutes et tirs de Palmer »).

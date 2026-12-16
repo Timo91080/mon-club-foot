@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | Finir la notion 4 en version courte (les blessés ne tirent pas, résultat du match) | ✅ 15 décembre |
 | 2 | Les dictionnaires (indispensables pour le JSON) | ✅ 16 décembre |
-| 3 | Plusieurs fichiers et `import` entre eux, `pip` et l'environnement virtuel | ⏭️ prochaine |
+| 3 | Plusieurs fichiers et `import` entre eux, `pip` et l'environnement virtuel | 🔄 partie A (fichiers) ✅ le 16 décembre, partie B (`pip`, environnement virtuel) à faire |
 | 4 | Les annotations de type (`numero: int`, `-> dict`) | ⏳ |
 | 5 | Le web en bref (route, GET/POST, JSON), puis premier FastAPI : `GET /joueurs` | ⏳ |
 | 6 | Pydantic et `POST` : créer un joueur, lancer un match depuis le navigateur | ⏳ |
@@ -18,7 +18,20 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 
 ## Où j'en suis
 
-**Parcours accéléré : les séances 1 et 2 sont faites. La prochaine est la séance 3 (plusieurs fichiers, `import`, `pip` et l'environnement virtuel).**
+**Parcours accéléré : les séances 1 et 2 sont faites, ainsi que la partie A de la séance 3. Prochaine étape : la partie B de la séance 3 (`pip`, l'environnement virtuel, installer FastAPI).**
+
+### Séance 3, partie A : plusieurs fichiers (16 décembre) ✅
+
+- Le projet est découpé en 4 fichiers. `joueur.py` contient la classe `Joueur`, `equipe.py` la classe `Equipe`, `match.py` la classe `Match` (chacun avec seulement `import random`). `main.py` fait `from joueur import Joueur`, `from equipe import Equipe`, `from match import Match` et `import json`, puis il crée les joueurs et les équipes, lance le mini-championnat et affiche le JSON. Les vieux exercices des étapes 0 à 2 sont encore en commentaire en haut de `joueur.py` : on peut les supprimer, ils restent dans l'historique Git.
+- Problèmes corrigés en route :
+  - un **import circulaire** : `joueur.py` importait `Equipe` et `Match`, qui importaient `Joueur` (`ImportError: cannot import name 'Equipe'`) ;
+  - les joueurs créés dans `joueur.py` (`NameError: name 'doue' is not defined` dans `main.py`) ;
+  - `from pytest import Class` et `import pytest` ajoutés par une suggestion de VS Code ;
+  - `equipe_a` créée deux fois ;
+  - une ligne indentée par erreur.
+- Je me suis retrouvé coincé dans le Python interactif (`>>>`) après un Shift + Entrée. On en sort avec `exit()`.
+- `if __name__ == "__main__":` testé avec `print("Test du staff")` dans `equipe.py`. Avec le `if`, il ne s'affiche qu'avec `python equipe.py`. Sans le `if`, il s'affiche aussi avec `main.py`, tout en haut de 190 lignes (je ne l'avais pas vu au début).
+- ✅ Question réussie : il s'affiche en premier parce que la première ligne de `main.py` importe `equipe`, et importer un fichier l'exécute en entier.
 
 ### Séance 2 : les dictionnaires (16 décembre) ✅
 
@@ -155,6 +168,12 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 - **Structures imbriquées** : un dictionnaire peut contenir des listes de dictionnaires (`stade["tribunes"][1]["nom"]`). C'est la structure du JSON.
 - **Un dictionnaire ne contient que des valeurs** : pas de méthodes. Pour y mettre la note, on range le **résultat** de l'appel : `"note_generale": self.note_generale()`.
 - **JSON** : c'est le format universel d'échange de données, et il s'écrit presque comme un dictionnaire Python. `json.dumps(d, indent=2, ensure_ascii=False)` transforme un dictionnaire en texte JSON. Différences : en JSON, les guillemets sont toujours doubles, et on écrit `true` / `false` / `null` au lieu de `True` / `False` / `None`. FastAPI fera cette conversion tout seul.
+- **Module** : chaque fichier `.py` est un module. `from equipe import Equipe` va chercher la classe `Equipe` dans `equipe.py`, dans le même dossier. Un import n'apporte **que** les noms demandés : `from joueur import Joueur` n'apporte pas `doue`.
+- **Importer, c'est exécuter** : à l'import, Python exécute tout le fichier, de haut en bas, y compris les `print` de test.
+- **`if __name__ == "__main__":`** : le fichier lancé s'appelle `"__main__"`, et un fichier importé porte son nom (`"equipe"`). Le code placé dans ce `if` ne s'exécute que si on lance le fichier lui-même. C'est l'endroit pour les tests d'un module.
+- **Chaque fichier importe ce qu'il utilise lui-même**, et les imports vont dans un seul sens (`main.py` → les classes). Une classe qui reçoit des objets déjà créés n'a pas besoin d'importer leur classe. Deux fichiers qui s'importent l'un l'autre font un **import circulaire** (`ImportError`).
+- **`__pycache__`** : c'est un dossier créé par Python pour accélérer les imports. Il est ignoré par Git grâce au `.gitignore`.
+- **Python interactif (`>>>`)** : chaque ligne y est exécutée tout de suite, sans connaître le projet. On y entre avec `python` seul ou avec Shift + Entrée dans VS Code, et on en sort avec `exit()`. `PS C:\...>` veut dire qu'on est dans PowerShell.
 - **Les `import` en haut du fichier** : c'est la convention, on regroupe `import random` et `import json` tout en haut.
 - **Provoquer un bug rare** : pour tester un cas qui arrive rarement (0 but), on force temporairement la valeur (`0` au lieu de `0.05`).
 - **Lire un traceback** : on le lit de bas en haut. La dernière ligne donne le type d'erreur (`NameError` = nom inconnu), les lignes au-dessus donnent le numéro de la ligne fautive.
@@ -186,4 +205,5 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 - **Méthode trop indentée** : `def jouer` placé dans `__init__` devient une fonction cachée dedans, pas une méthode. Tous les `def` d'une classe sont au même niveau (4 espaces).
 - **Texte écrit en dur ou valeur de l'objet** : écrire `"PSG"` à la main dans un f-string marche pour un seul match, mais l'affichage ne suit pas si le nom change ou si les équipes sont inversées (match retour). Il faut demander le nom à l'objet : `{match.equipe_a.nom}`. Je n'ai pas vu le problème seul.
 - **Appeler sans récupérer** (2 fois de suite : `match.resultat()` le 15, puis `equipe_b.en_dict()` le 16) : une méthode qui **renvoie** une valeur doit être rangée dans une variable ou affichée, sinon le résultat est perdu. Il faut se demander : « qui reçoit ce que la méthode renvoie ? »
+- **Import circulaire et imports en trop** : j'ai mis des imports « au cas où » dans tous les fichiers (`joueur.py` importait `Equipe` et `Match`). Il faut se demander, pour chaque fichier, ce qu'il utilise vraiment.
 - **Créer un objet puis appeler ses méthodes** : j'avais oublié de créer l'objet `Equipe`, et j'ai d'abord écrit le code d'utilisation **dans** la classe au lieu d'en dessous.
