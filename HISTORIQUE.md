@@ -3,7 +3,7 @@
 Ce fichier résume les séances passées, pour pouvoir reprendre le travail sur un autre ordinateur.
 À lire avec [Claude.md](Claude.md) (les règles : Claude est le prof, il ne code pas à ma place) et [PROGRESSION.md](PROGRESSION.md) (les notions apprises et les points à revoir).
 
-Dernière mise à jour : 16 décembre 2026 (séance 2 terminée, et partie A de la séance 3 : le code est découpé en plusieurs fichiers).
+Dernière mise à jour : 18 décembre 2026 (séance 3 terminée : plusieurs fichiers, environnement virtuel, FastAPI installé).
 
 Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
@@ -11,7 +11,7 @@ Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
 ## 1. Où on en est exactement
 
-**L'étape 3 (le match) est terminée. Parcours accéléré vers FastAPI : les séances 1 et 2 sont faites, et la partie A de la séance 3 (plusieurs fichiers) aussi. Prochaine étape : la partie B de la séance 3 (`pip`, l'environnement virtuel, installer FastAPI).**
+**L'étape 3 (le match) est terminée. Parcours accéléré vers FastAPI : les séances 1, 2 et 3 sont faites. La prochaine est la séance 4 (les annotations de type).**
 
 | Notion | Contenu | État |
 |---|---|---|
@@ -23,8 +23,8 @@ Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 **🚀 Nouveau plan (décidé le 14 décembre) : le parcours accéléré vers FastAPI.** J'ai demandé si je pourrais faire du FastAPI, avec pour objectif de **tout comprendre d'ici la fin de la semaine** (pas d'être autonome). On a choisi un parcours de 6 séances qui **remplace l'ordre des étapes 4 à 7** de `Claude.md` :
 1. Finir la notion 4 en version courte (les blessés, le résultat du match). ✅ Faite le 15 décembre.
 2. Les dictionnaires. ✅ Faite le 16 décembre.
-3. Plusieurs fichiers et `import`, puis `pip` et l'environnement virtuel. La partie A (fichiers) est ✅. **La partie B (`pip`, environnement virtuel) est la prochaine étape.**
-4. Les annotations de type.
+3. Plusieurs fichiers et `import`, puis `pip` et l'environnement virtuel. ✅ Faite du 16 au 18 décembre.
+4. Les annotations de type. **C'est la prochaine séance.**
 5. Le web en bref, puis premier FastAPI (`GET /joueurs`).
 6. Pydantic et `POST` (créer un joueur, lancer un match depuis le navigateur).
 
@@ -47,9 +47,11 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
   - il lance le **mini-championnat** : `points = {equipe_a.nom: 0, equipe_b.nom: 0}`, 10 matchs avec un nouveau `Match` à chaque tour (3 points par victoire, 1 par nul), puis le classement affiché avec `.items()` ;
   - il affiche `print(equipe_a.en_dict())`, puis `print(json.dumps(equipe_b.en_dict(), indent=2, ensure_ascii=False))`.
 - L'ancien match en vrac et Palmer (notion 3) ont disparu du code actif. On les retrouve dans l'historique Git.
+- **L'environnement virtuel `.venv`** (séance 3B) : Python 3.14.5, avec FastAPI 0.168.2 installé via `pip install "fastapi[standard]"` (59 bibliothèques, 88 Mo). Il est ignoré par Git. VS Code l'utilise (`('.venv')` en bas à droite).
+- **`requirements.txt`** : la liste des bibliothèques avec leurs versions exactes, en UTF-8.
 
 **Reste en suspens :**
-- Le découpage en fichiers (séance 3A) n'est **pas encore committé**. Le dernier commit est « Seance 2 ».
+- `requirements.txt` n'est **pas encore committé** à la fin de la séance 3B (le dernier commit est « seance 3 partie A »).
 - Limite connue : si **tous** les joueurs d'une équipe sont blessés, `random.choice` sur une liste vide plantera (`IndexError`). Ce n'est pas traité.
 - Nettoyage facultatif :
   - quelques retraits ne sont pas des multiples de 4 espaces : les `return` de `note_generale`, de `niveau_joueur` et de la clause de garde de `force_equipe`, ainsi que les deux appels à `occasion` dans `jouer()`, qui sont à 15 espaces au lieu de 12 ;
@@ -153,6 +155,15 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
 - J'ai été coincé dans le Python interactif (`>>>`) après un Shift + Entrée. On en sort avec `exit()`.
 - Le test de `__name__` : je pensais que « Test du staff » ne s'affichait pas sans le `if`, mais il était en première ligne, au-dessus de 190 lignes (Claude l'a montré sur une copie des fichiers). ✅ Question réussie : c'est la première ligne de `main.py` qui importe `equipe`.
 
+**Séance 3, partie B, `pip` et l'environnement virtuel (17 et 18 décembre) ✅ :**
+- Le concept : `pip` est l'agent qui va chercher des bibliothèques sur le marché PyPI, et l'environnement virtuel est l'effectif propre à chaque club.
+- Commandes faites moi-même, après explication de chacune :
+  - `python -m venv .venv`, puis `.venv\Scripts\Activate.ps1` et `pip --version` (le chemin contient `.venv`) ;
+  - `pip install "fastapi[standard]"`, puis `pip list` ;
+  - `pip freeze > requirements.txt`, puis la sélection de l'interpréteur dans VS Code.
+- Piège rencontré : sous PowerShell 5, `>` a écrit `requirements.txt` en UTF-16 (illisible). Il a été recréé avec `pip freeze | Out-File -Encoding utf8 requirements.txt`.
+- ✅ Question réussie : on committe `requirements.txt` et pas `.venv`, parce que `.venv` se recrée à partir de `requirements.txt`. En plus, `.venv` pèse 88 Mo et ne vaut que pour ce PC.
+
 ### Git (en avance sur l'étape 4)
 - J'ai fait mes premiers commits et push depuis VS Code. Les derniers s'appellent « ajout » (10 décembre) et « ajout encore ». Conseil reçu : écrire un message qui dit ce qui a été fait (par exemple « Notion 3 : match sur 90 minutes et tirs de Palmer »).
 - Problème rencontré : le commit semblait « lent ». En fait, Git attendait le message dans l'onglet `COMMIT_EDITMSG`. Il faut écrire le message sur la ligne 1, **sans `#`**, enregistrer puis fermer l'onglet.
@@ -192,5 +203,10 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
 1. Sur l'ancien PC : vérifier que tout est committé et envoyé sur GitHub (`git status` doit dire « nothing to commit », puis `git push`).
 2. Sur le nouveau PC : installer Python (au moins 3.12), VS Code et Git.
 3. Récupérer le projet : `git clone https://github.com/Timo91080/mon-club-foot.git`. Si le projet est déjà sur le PC, un `git pull` dans le dossier suffit.
-4. Ouvrir le dossier `mon-club-foot` dans VS Code, lancer Claude Code et lui dire :
+4. Ouvrir le dossier `mon-club-foot` dans VS Code, puis **recréer l'environnement virtuel** (il n'est pas sur GitHub). Dans le terminal de VS Code, à la racine du projet :
+   - `python -m venv .venv`
+   - `.venv\Scripts\Activate.ps1` : si PowerShell refuse, faire d'abord `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+   - `pip install -r requirements.txt`
+   - dans VS Code, Ctrl + Shift + P → `Python: Select Interpreter` → choisir `.venv`
+5. Lancer Claude Code et lui dire :
    > « Lis Claude.md, PROGRESSION.md et HISTORIQUE.md, puis fais-moi un rappel de là où on en était. »

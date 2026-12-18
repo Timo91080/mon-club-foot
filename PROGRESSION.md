@@ -8,8 +8,8 @@
 |---|---|---|
 | 1 | Finir la notion 4 en version courte (les blessés ne tirent pas, résultat du match) | ✅ 15 décembre |
 | 2 | Les dictionnaires (indispensables pour le JSON) | ✅ 16 décembre |
-| 3 | Plusieurs fichiers et `import` entre eux, `pip` et l'environnement virtuel | 🔄 partie A (fichiers) ✅ le 16 décembre, partie B (`pip`, environnement virtuel) à faire |
-| 4 | Les annotations de type (`numero: int`, `-> dict`) | ⏳ |
+| 3 | Plusieurs fichiers et `import` entre eux, `pip` et l'environnement virtuel | ✅ partie A le 16 décembre, partie B les 17 et 18 décembre |
+| 4 | Les annotations de type (`numero: int`, `-> dict`) | ⏭️ prochaine |
 | 5 | Le web en bref (route, GET/POST, JSON), puis premier FastAPI : `GET /joueurs` | ⏳ |
 | 6 | Pydantic et `POST` : créer un joueur, lancer un match depuis le navigateur | ⏳ |
 
@@ -18,7 +18,15 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 
 ## Où j'en suis
 
-**Parcours accéléré : les séances 1 et 2 sont faites, ainsi que la partie A de la séance 3. Prochaine étape : la partie B de la séance 3 (`pip`, l'environnement virtuel, installer FastAPI).**
+**Parcours accéléré : les séances 1, 2 et 3 sont faites. La prochaine est la séance 4 (les annotations de type).**
+
+### Séance 3, partie B : `pip` et l'environnement virtuel (17 et 18 décembre) ✅
+
+- `python -m venv .venv`, puis `.venv\Scripts\Activate.ps1` (le terminal affiche `(.venv)`). On vérifie avec `pip --version`, dont le chemin contient `.venv`.
+- `pip install "fastapi[standard]"` installe FastAPI 0.168.2 et 58 autres bibliothèques (`pydantic`, `starlette`, `uvicorn`…). Le `.venv` pèse 88 Mo (près de 5 900 fichiers).
+- `pip freeze > requirements.txt` a d'abord créé un fichier en **UTF-16** (le piège de PowerShell 5). Il a été recréé en UTF-8 avec `pip freeze | Out-File -Encoding utf8 requirements.txt`.
+- Dans VS Code, l'interpréteur `.venv` est sélectionné (`('.venv')` en bas à droite).
+- ✅ Question réussie : on committe `requirements.txt` (4 Ko), mais pas `.venv` (88 Mo, propre à ce PC), parce que `.venv` se recrée à partir de `requirements.txt`.
 
 ### Séance 3, partie A : plusieurs fichiers (16 décembre) ✅
 
@@ -174,6 +182,12 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 - **Chaque fichier importe ce qu'il utilise lui-même**, et les imports vont dans un seul sens (`main.py` → les classes). Une classe qui reçoit des objets déjà créés n'a pas besoin d'importer leur classe. Deux fichiers qui s'importent l'un l'autre font un **import circulaire** (`ImportError`).
 - **`__pycache__`** : c'est un dossier créé par Python pour accélérer les imports. Il est ignoré par Git grâce au `.gitignore`.
 - **Python interactif (`>>>`)** : chaque ligne y est exécutée tout de suite, sans connaître le projet. On y entre avec `python` seul ou avec Shift + Entrée dans VS Code, et on en sort avec `exit()`. `PS C:\...>` veut dire qu'on est dans PowerShell.
+- **`pip` et PyPI** : PyPI est le grand marché en ligne des bibliothèques Python, et `pip install nom` va chercher une bibliothèque et l'installe. Une bibliothèque vient avec ses dépendances, d'autres bibliothèques dont elle a besoin. `pip list` montre ce qui est installé.
+- **L'environnement virtuel (`.venv`)** : un dossier propre au projet, avec son propre Python et ses propres bibliothèques, pour que les projets ne se gênent pas entre eux. On le crée avec `python -m venv .venv`, on l'active avec `.venv\Scripts\Activate.ps1` (`(.venv)` s'affiche) et on en sort avec `deactivate`. Il faut le réactiver dans chaque nouveau terminal, ou bien le sélectionner dans VS Code (Ctrl + Shift + P → `Python: Select Interpreter`).
+- **`requirements.txt`** : `pip freeze` donne la liste des bibliothèques avec leur version exacte (`fastapi==0.168.2`). On la committe, alors que `.venv` reste dans le `.gitignore`. Sur un autre PC, `pip install -r requirements.txt` recrée le même environnement.
+- **Le piège de l'encodage sous PowerShell 5** : `>` écrit en UTF-16, un format illisible sur GitHub. On utilise `| Out-File -Encoding utf8 fichier`. L'encodage, c'est la façon dont les lettres sont écrites en octets, et UTF-8 est le standard.
+- **`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`** : cette commande autorise PowerShell à lancer les scripts locaux, comme `Activate.ps1`, pour mon compte uniquement.
+- **Commandes utiles** : `python -m module` lance un outil Python, `python -c "code"` lance un petit bout de code sans fichier, et `cls` (ou `clear`) efface le terminal.
 - **Les `import` en haut du fichier** : c'est la convention, on regroupe `import random` et `import json` tout en haut.
 - **Provoquer un bug rare** : pour tester un cas qui arrive rarement (0 but), on force temporairement la valeur (`0` au lieu de `0.05`).
 - **Lire un traceback** : on le lit de bas en haut. La dernière ligne donne le type d'erreur (`NameError` = nom inconnu), les lignes au-dessus donnent le numéro de la ligne fautive.
