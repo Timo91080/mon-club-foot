@@ -1,10 +1,10 @@
 import random 
-
+from equipe import Equipe
 
 
 class Match:
     """Classe représentant un match de football."""
-    def __init__(self, equipe_a, equipe_b):
+    def __init__(self, equipe_a: Equipe, equipe_b: Equipe) -> None:
         """Initialiser les attributs du match."""
         self.equipe_a = equipe_a
         self.equipe_b = equipe_b
@@ -12,7 +12,7 @@ class Match:
         self.score_b = 0
 
 
-    def jouer(self):
+    def jouer(self) -> None:
         """simuler le déroulement du match et déterminer le score final."""
         for miniute in range(1,91):
                self.occasion(miniute, self.equipe_a)
@@ -20,7 +20,7 @@ class Match:
 
 
 
-    def  occasion(self,minute,equipe):
+    def  occasion(self, minute: int, equipe:Equipe) -> None:
         """Simuler une occasion de but pour une équipe à une minute donnée."""
         if random.random() < 0.05:  # Probabilité de 5%
             tireur = equipe.choisir_tireur()
@@ -34,7 +34,7 @@ class Match:
             else:
                 print("Tir raté par le joueur", tireur.nom, "de l'équipe", equipe.nom, "à la minute", minute)
             
-    def resultat(self):
+    def resultat(self) -> Equipe | None : 
         """Afficher le résultat du match."""       
         if self.score_a > self.score_b:
             return self.equipe_a

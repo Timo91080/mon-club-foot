@@ -3,7 +3,7 @@
 Ce fichier résume les séances passées, pour pouvoir reprendre le travail sur un autre ordinateur.
 À lire avec [Claude.md](Claude.md) (les règles : Claude est le prof, il ne code pas à ma place) et [PROGRESSION.md](PROGRESSION.md) (les notions apprises et les points à revoir).
 
-Dernière mise à jour : 18 décembre 2026 (séance 3 terminée : plusieurs fichiers, environnement virtuel, FastAPI installé).
+Dernière mise à jour : 18 décembre 2026 (séance 4 terminée : les annotations de type).
 
 Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
@@ -11,7 +11,7 @@ Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
 ## 1. Où on en est exactement
 
-**L'étape 3 (le match) est terminée. Parcours accéléré vers FastAPI : les séances 1, 2 et 3 sont faites. La prochaine est la séance 4 (les annotations de type).**
+**L'étape 3 (le match) est terminée. Parcours accéléré vers FastAPI : les séances 1 à 4 sont faites. La prochaine est la séance 5 (le web en bref, puis le premier FastAPI).**
 
 | Notion | Contenu | État |
 |---|---|---|
@@ -24,8 +24,8 @@ Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 1. Finir la notion 4 en version courte (les blessés, le résultat du match). ✅ Faite le 15 décembre.
 2. Les dictionnaires. ✅ Faite le 16 décembre.
 3. Plusieurs fichiers et `import`, puis `pip` et l'environnement virtuel. ✅ Faite du 16 au 18 décembre.
-4. Les annotations de type. **C'est la prochaine séance.**
-5. Le web en bref, puis premier FastAPI (`GET /joueurs`).
+4. Les annotations de type. ✅ Faite le 18 décembre.
+5. Le web en bref, puis premier FastAPI (`GET /joueurs`). **C'est la prochaine séance.**
 6. Pydantic et `POST` (créer un joueur, lancer un match depuis le navigateur).
 
 Mis de côté pour plus tard : SQLite, le mercato, les tests et le calendrier complet. Le détail et l'état de chaque séance sont dans [PROGRESSION.md](PROGRESSION.md).
@@ -50,8 +50,10 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
 - **L'environnement virtuel `.venv`** (séance 3B) : Python 3.14.5, avec FastAPI 0.168.2 installé via `pip install "fastapi[standard]"` (59 bibliothèques, 88 Mo). Il est ignoré par Git. VS Code l'utilise (`('.venv')` en bas à droite).
 - **`requirements.txt`** : la liste des bibliothèques avec leurs versions exactes, en UTF-8.
 
+- **Les annotations de type** (séance 4) : toutes les méthodes des trois classes sont annotées. `equipe.py` importe `Joueur` et `match.py` importe `Equipe`, uniquement pour les annotations. VS Code est en mode d'analyse `basic` (réglage Type Checking Mode).
+
 **Reste en suspens :**
-- `requirements.txt` n'est **pas encore committé** à la fin de la séance 3B (le dernier commit est « seance 3 partie A »).
+- Les annotations de la séance 4 (`joueur.py`, `equipe.py`, `match.py`) ne sont **pas encore committées**. Le dernier commit est « seance3 ».
 - Limite connue : si **tous** les joueurs d'une équipe sont blessés, `random.choice` sur une liste vide plantera (`IndexError`). Ce n'est pas traité.
 - Nettoyage facultatif :
   - quelques retraits ne sont pas des multiples de 4 espaces : les `return` de `note_generale`, de `niveau_joueur` et de la clause de garde de `force_equipe`, ainsi que les deux appels à `occasion` dans `jouer()`, qui sont à 15 espaces au lieu de 12 ;
@@ -163,6 +165,13 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
   - `pip freeze > requirements.txt`, puis la sélection de l'interpréteur dans VS Code.
 - Piège rencontré : sous PowerShell 5, `>` a écrit `requirements.txt` en UTF-16 (illisible). Il a été recréé avec `pip freeze | Out-File -Encoding utf8 requirements.txt`.
 - ✅ Question réussie : on committe `requirements.txt` et pas `.venv`, parce que `.venv` se recrée à partir de `requirements.txt`. En plus, `.venv` pèse 88 Mo et ne vaut que pour ce PC.
+
+**Séance 4, les annotations de type (18 décembre) ✅ :**
+- Le concept (comparaison : l'étiquette sur le casier, que le vestiaire ignore, que l'intendant utilise et que le vigile vérifie) : Python ignore les annotations, VS Code s'en sert, et FastAPI les vérifie. C'était le rappel de l'étape 2, où `note_generale` n'était pas reconnu dans la boucle.
+- Les trois classes ont été annotées. Erreurs corrigées : `en_dict -> None`, `self.joueurs = list[Joueur] = []` (`TypeError`), `jouer -> bool` et `equipe_a: str` au lieu de `Equipe`. Le programme tournait même avec ces annotations fausses.
+- Point 4 : `note_generale` est maintenant en jaune dans `force_equipe`. Pour forcer les suggestions : Ctrl + Espace après le point.
+- Points 5 et 6 : `"vingt"` comme âge ne fait pas planter Python, mais VS Code en mode `basic` le souligne en rouge. C'était la seule erreur de type de tout le projet.
+- ✅ Question réussie : FastAPI refusera `/joueurs/abc`, parce que lui vérifie les annotations.
 
 ### Git (en avance sur l'étape 4)
 - J'ai fait mes premiers commits et push depuis VS Code. Les derniers s'appellent « ajout » (10 décembre) et « ajout encore ». Conseil reçu : écrire un message qui dit ce qui a été fait (par exemple « Notion 3 : match sur 90 minutes et tirs de Palmer »).

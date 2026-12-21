@@ -9,8 +9,8 @@
 | 1 | Finir la notion 4 en version courte (les blessés ne tirent pas, résultat du match) | ✅ 15 décembre |
 | 2 | Les dictionnaires (indispensables pour le JSON) | ✅ 16 décembre |
 | 3 | Plusieurs fichiers et `import` entre eux, `pip` et l'environnement virtuel | ✅ partie A le 16 décembre, partie B les 17 et 18 décembre |
-| 4 | Les annotations de type (`numero: int`, `-> dict`) | ⏭️ prochaine |
-| 5 | Le web en bref (route, GET/POST, JSON), puis premier FastAPI : `GET /joueurs` | ⏳ |
+| 4 | Les annotations de type (`numero: int`, `-> dict`) | ✅ 18 décembre |
+| 5 | Le web en bref (route, GET/POST, JSON), puis premier FastAPI : `GET /joueurs` | ⏭️ prochaine |
 | 6 | Pydantic et `POST` : créer un joueur, lancer un match depuis le navigateur | ⏳ |
 
 Mis de côté pour plus tard : SQLite (les données restent en mémoire), le mercato, les tests et le calendrier complet du championnat.
@@ -18,7 +18,14 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 
 ## Où j'en suis
 
-**Parcours accéléré : les séances 1, 2 et 3 sont faites. La prochaine est la séance 4 (les annotations de type).**
+**Parcours accéléré : les séances 1 à 4 sont faites. La prochaine est la séance 5 (le web en bref, puis le premier FastAPI).**
+
+### Séance 4 : les annotations de type (18 décembre) ✅
+
+- Toutes les méthodes de `joueur.py`, `equipe.py` et `match.py` sont annotées : les paramètres de `__init__` (`nom: str`, `age: int`, `taille: float`, `blesse: bool`…), `-> None`, `-> float`, `-> bool`, `-> str`, `-> dict`, `self.joueurs: list[Joueur] = []`, `choisir_tireur(self) -> Joueur`, `occasion(self, minute: int, equipe: Equipe) -> None` et `resultat(self) -> Equipe | None`. `equipe.py` importe maintenant `Joueur`, et `match.py` importe `Equipe`, toujours dans un seul sens.
+- Erreurs en route : `en_dict -> None` (elle renvoie un `dict`), `self.joueurs = list[Joueur] = []` (`=` au lieu de `:`, d'où `TypeError: 'type' object does not support item assignment`), `jouer -> bool` (pas de `return`, donc `None`) et `equipe_a: str` (c'est un objet `Equipe`, pas un texte). Le programme marchait même avec ces annotations fausses.
+- Expérience : `Joueur("Test", "Attaquant", "vingt", ...)` ne fait pas planter Python. Avec le mode `basic` de VS Code (Type Checking Mode), la ligne est soulignée en rouge (`Literal['vingt'] is not assignable to int`). `note_generale` est maintenant en jaune dans la boucle de `force_equipe`, ce qui veut dire que VS Code sait que `joueur` est un `Joueur`.
+- ✅ Question réussie : FastAPI refusera `/joueurs/abc`, parce que lui vérifie les annotations, contrairement à Python.
 
 ### Séance 3, partie B : `pip` et l'environnement virtuel (17 et 18 décembre) ✅
 
@@ -182,6 +189,9 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 - **Chaque fichier importe ce qu'il utilise lui-même**, et les imports vont dans un seul sens (`main.py` → les classes). Une classe qui reçoit des objets déjà créés n'a pas besoin d'importer leur classe. Deux fichiers qui s'importent l'un l'autre font un **import circulaire** (`ImportError`).
 - **`__pycache__`** : c'est un dossier créé par Python pour accélérer les imports. Il est ignoré par Git grâce au `.gitignore`.
 - **Python interactif (`>>>`)** : chaque ligne y est exécutée tout de suite, sans connaître le projet. On y entre avec `python` seul ou avec Shift + Entrée dans VS Code, et on en sort avec `exit()`. `PS C:\...>` veut dire qu'on est dans PowerShell.
+- **Annotations de type** : `def f(nom: str, age: int) -> bool:` indique les types des paramètres et du retour, `-> None` veut dire « ne renvoie rien », et pour un attribut on écrit `self.joueurs: list[Joueur] = []` (deux-points pour le type, `=` pour la valeur). On peut aussi écrire `list[Joueur]`, `dict`, ou `Equipe | None` (« une `Equipe` ou rien »). Le type d'un objet s'écrit avec le nom de sa **classe** (`Equipe`, avec une majuscule).
+- **Python ignore les annotations à l'exécution** (l'étiquette sur le casier) : `age="vingt"` passe sans erreur. VS Code s'en sert pour l'autocomplétion et, en mode `basic`, pour souligner les erreurs avant de lancer le programme. FastAPI les vérifie vraiment, et refuse ce qui ne correspond pas.
+- **Annoter demande parfois un import** : pour écrire `joueur: Joueur` dans `equipe.py`, il faut `from joueur import Joueur`.
 - **`pip` et PyPI** : PyPI est le grand marché en ligne des bibliothèques Python, et `pip install nom` va chercher une bibliothèque et l'installe. Une bibliothèque vient avec ses dépendances, d'autres bibliothèques dont elle a besoin. `pip list` montre ce qui est installé.
 - **L'environnement virtuel (`.venv`)** : un dossier propre au projet, avec son propre Python et ses propres bibliothèques, pour que les projets ne se gênent pas entre eux. On le crée avec `python -m venv .venv`, on l'active avec `.venv\Scripts\Activate.ps1` (`(.venv)` s'affiche) et on en sort avec `deactivate`. Il faut le réactiver dans chaque nouveau terminal, ou bien le sélectionner dans VS Code (Ctrl + Shift + P → `Python: Select Interpreter`).
 - **`requirements.txt`** : `pip freeze` donne la liste des bibliothèques avec leur version exacte (`fastapi==0.168.2`). On la committe, alors que `.venv` reste dans le `.gitignore`. Sur un autre PC, `pip install -r requirements.txt` recrée le même environnement.

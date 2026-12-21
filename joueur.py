@@ -52,7 +52,7 @@ import random
 class Joueur:
     """Classe représentant un joueur de football."""
 
-    def __init__(self, nom, poste, age, taille, blesse, vitesse, tir, passe, defense):
+    def __init__(self, nom: str, poste: str, age: int, taille: float, blesse: bool, vitesse: int, tir: int, passe: int, defense: int) -> None:
         """Initialiser les attributs du joueur."""
         self.nom = nom
         self.poste = poste
@@ -64,22 +64,22 @@ class Joueur:
         self.passe = passe
         self.defense = defense
 
-    def tirer(self):
+    def tirer(self) -> bool:
         """Determiner si le joueur marque ou non."""
         return random.random() < (self.tir / 100)  # Probabilité de marquer en fonction de la statistique de tir
 
 
-    def note_generale(self):
+    def note_generale(self) -> float:
          """Calculer la note générale du joueur en fonction de ses statistiques."""
          return (self.vitesse + self.tir + self.passe + self.defense) / 4
         
 
-    def peut_jouer(self):
+    def peut_jouer(self) -> bool:
         """Determiner si le joueur peut jouer en fonction de son état de blessure."""
         return not self.blesse # si 
 
 
-    def niveau_joueur(self):
+    def niveau_joueur(self) -> str:
         """Déterminer le niveau du joueur en fonction de sa note générale."""
         note = self.note_generale()
         if note >= 85:
@@ -90,7 +90,7 @@ class Joueur:
            return "Remplaçant"
 
 
-    def en_dict(self):
+    def en_dict(self)-> dict :
         """Convvertir les attributs du joueur en dictionnaire."""
         return {
             "nom": self.nom,
