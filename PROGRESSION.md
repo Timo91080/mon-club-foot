@@ -10,15 +10,32 @@
 | 2 | Les dictionnaires (indispensables pour le JSON) | ✅ 16 décembre |
 | 3 | Plusieurs fichiers et `import` entre eux, `pip` et l'environnement virtuel | ✅ partie A le 16 décembre, partie B les 17 et 18 décembre |
 | 4 | Les annotations de type (`numero: int`, `-> dict`) | ✅ 18 décembre |
-| 5 | Le web en bref (route, GET/POST, JSON), puis premier FastAPI : `GET /joueurs` | ⏭️ prochaine |
-| 6 | Pydantic et `POST` : créer un joueur, lancer un match depuis le navigateur | ⏳ |
+| 5 | Le web en bref (route, GET/POST, JSON), puis premier FastAPI : `GET /joueurs` | ✅ 21 décembre |
+| 6 | Pydantic et `POST` : créer un joueur, lancer un match depuis le navigateur | ⏭️ prochaine |
 
 Mis de côté pour plus tard : SQLite (les données restent en mémoire), le mercato, les tests et le calendrier complet du championnat.
 Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais je serai moins à l'aise pour écrire seul.
 
 ## Où j'en suis
 
-**Parcours accéléré : les séances 1 à 4 sont faites. La prochaine est la séance 5 (le web en bref, puis le premier FastAPI).**
+**Parcours accéléré : les séances 1 à 5 sont faites. La prochaine est la séance 6 (Pydantic et `POST`), la dernière du parcours.**
+
+### Séance 5 : le web en bref, puis mon premier FastAPI (21 décembre) ✅
+
+- **Partie A, le web** (comparaison : le guichet du stade) : client et serveur, requête et réponse, l'adresse `http://127.0.0.1:8000/joueurs/7` (mon PC, le port, la route), GET et POST, les codes 200, 404, 422 et 500, et le JSON.
+- **Préparation** : création de `donnees.py`, qui contient la création des joueurs et des deux équipes, sans `print`. Il importe `Joueur` et `Equipe`. `main.py` fait maintenant `from donnees import equipe_a, equipe_b` et a perdu ses imports de `Joueur` et `Equipe`. Le championnat marche comme avant.
+  - ✅ Question réussie : un `print` dans `donnees.py` s'afficherait à chaque fois qu'un fichier l'importe (importer, c'est exécuter). C'est pour ça que l'API n'importe pas `main.py`, qui lance le championnat.
+- **Partie B, `api.py`** : `app = FastAPI()`, puis 3 routes : `GET /` (accueil, renvoie encore `{}`), `GET /psg` (`equipe_a.en_dict()`) et `GET /joueurs/{numero}` (`equipe_a.joueurs[numero].en_dict()`). Lancé avec `fastapi dev api.py`.
+- Erreurs en route, toutes corrigées :
+  - une liste `psg` de dicts recopiée à la main, alors que `equipe_a` existait déjà, et `psg[nom]` avec un `str` (on ne lit une liste qu'avec un numéro) ;
+  - un paramètre `nom: str` sur `/psg`, alors que la route n'a pas de case `{...}` ;
+  - `from equipe import en_dict` : une méthode ne s'importe pas, elle voyage avec l'objet ;
+  - `Joueur[numero]` : `Joueur` est la classe (le moule), pas la liste des joueurs ;
+  - `.en_dict` sans parenthèses (on renvoyait la méthode, pas le dict) ;
+  - `{"bienvenue"}`, qui est un **set**, pas un dict (il manque la clé). J'ai remis `{}` en attendant.
+- Tests dans le navigateur : `/joueurs/0` → 200 (Doué), `/joueurs/abc` → 422 (`int_parsing`, `loc: ["path", "numero"]`), `/joueurs/50` → 500 (`IndexError` dans le terminal), et `/docs`, la documentation générée toute seule.
+- ✅ Questions réussies : pour `/joueurs/abc`, la fonction n'est pas appelée (422 = la faute du supporter, 500 = la faute du guichetier). `/joueurs/7` donne Kanté, et `/joueurs/8` donne 500, parce que l'index est hors de la liste.
+- J'ai eu du mal à comprendre à quoi sert `numero`. Ce qui m'a débloqué : sans lui, il faudrait une route par joueur. C'est **l'index** dans la liste (l'ordre d'ajout), pas le numéro de maillot, et c'est le supporter qui le donne dans l'adresse.
 
 ### Séance 4 : les annotations de type (18 décembre) ✅
 
@@ -201,6 +218,20 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 - **Les `import` en haut du fichier** : c'est la convention, on regroupe `import random` et `import json` tout en haut.
 - **Provoquer un bug rare** : pour tester un cas qui arrive rarement (0 but), on force temporairement la valeur (`0` au lieu de `0.05`).
 - **Lire un traceback** : on le lit de bas en haut. La dernière ligne donne le type d'erreur (`NameError` = nom inconnu), les lignes au-dessus donnent le numéro de la ligne fautive.
+- **Le web** (le guichet du stade) : le **client** (le navigateur) envoie une **requête** au **serveur** (mon programme FastAPI), qui renvoie une **réponse**, en JSON pour une API. Une **API** est un guichet pour les programmes : elle renvoie des données, pas une jolie page.
+- **Une adresse** : dans `http://127.0.0.1:8000/joueurs/7`, `127.0.0.1` veut dire « mon propre PC », `8000` est le **port** (le numéro du guichet) et `/joueurs/7` est la **route** (ce qu'on demande).
+- **GET et POST** : GET veut dire « donne-moi » (lire), c'est ce que fait le navigateur quand on tape une adresse. POST veut dire « voici quelque chose, enregistre-le » (créer).
+- **Les codes de statut** : 200 = OK, 404 = ça n'existe pas, 422 = demande mal remplie (la faute du client), 500 = le code du serveur a planté (la faute du serveur).
+- **Un fichier de données séparé** : `donnees.py` prépare les objets sans rien afficher ni lancer, pour que `main.py` et `api.py` puissent les importer sans effets indésirables.
+- **FastAPI** : `app = FastAPI()` crée le guichet. On renvoie un simple `dict`, et FastAPI le transforme lui-même en JSON (plus besoin de `json.dumps`).
+- **Le décorateur `@app.get("/route")`** : placé juste au-dessus d'une fonction, il l'**inscrit** au guichet pour cette adresse. Je n'appelle jamais la fonction moi-même : FastAPI l'appelle quand une requête arrive.
+- **Le paramètre de chemin** : `@app.get("/joueurs/{numero}")` avec `def lire_numero(numero: int)`. La case `{numero}` reçoit ce que le client tape dans l'adresse, et FastAPI la passe au paramètre **du même nom**, convertie grâce à l'annotation. Une seule fonction sert alors pour tous les joueurs.
+- **FastAPI vérifie les annotations** : avec `numero: int`, `/joueurs/abc` est refusé avec un 422 **avant** d'appeler la fonction. La réponse dit quoi (`int_parsing`), où (`loc: ["path", "numero"]`) et ce qu'on a envoyé (`input`).
+- **`fastapi dev api.py`** : lance le serveur en mode développement (il redémarre à chaque enregistrement). Le terminal reste occupé tant que le serveur tourne, et Ctrl + C l'arrête. `/docs` donne une documentation interactive générée toute seule à partir des routes et des annotations.
+- **Une méthode ne s'importe pas** : on n'importe que ce qui est écrit au niveau du fichier (classes, fonctions, variables). Une méthode est rangée dans la classe et s'appelle sur un objet : `equipe_a.en_dict()`.
+- **Méthode ou résultat** : `objet.methode` sans parenthèses, c'est la méthode elle-même (`() -> dict`). `objet.methode()` avec parenthèses, c'est son résultat (le `dict`).
+- **Au démarrage du serveur, aucune route n'est exécutée** : Python lit `api.py` de haut en bas (imports, donc `donnees.py`, puis `app = FastAPI()`), et les décorateurs **inscrivent** les fonctions sans les appeler. Ensuite, le serveur attend. Chaque ligne du terminal, comme `"GET /joueurs/abc HTTP/1.1" 422`, correspond à **une requête reçue** : la méthode, la route, la version du protocole (`HTTP/1.1`, pas un code), puis le code de statut.
+- **Dict ou set** : `{"cle": "valeur"}`, avec des paires, est un dict. `{"valeur"}`, avec des valeurs seules, est un **set** (un ensemble, sans ordre ni doublons).
 
 ## Points difficiles, à revoir
 
@@ -231,3 +262,7 @@ Ce que j'accepte : en allant plus vite, je pratique moins. Je comprendrai, mais 
 - **Appeler sans récupérer** (2 fois de suite : `match.resultat()` le 15, puis `equipe_b.en_dict()` le 16) : une méthode qui **renvoie** une valeur doit être rangée dans une variable ou affichée, sinon le résultat est perdu. Il faut se demander : « qui reçoit ce que la méthode renvoie ? »
 - **Import circulaire et imports en trop** : j'ai mis des imports « au cas où » dans tous les fichiers (`joueur.py` importait `Equipe` et `Match`). Il faut se demander, pour chaque fichier, ce qu'il utilise vraiment.
 - **Créer un objet puis appeler ses méthodes** : j'avais oublié de créer l'objet `Equipe`, et j'ai d'abord écrit le code d'utilisation **dans** la classe au lieu d'en dessous.
+- **Classe, objet, liste et méthode** (encore, en séance 5) : j'ai essayé d'importer la méthode `en_dict` comme une fonction, puis j'ai écrit `Joueur[numero]` (la classe) au lieu de `equipe_a.joueurs[numero]` (la liste de l'objet). Il faut se demander : « où sont rangées les vraies données ? » Le chemin part toujours de l'objet : objet → attribut → index → méthode.
+- **Recopier à la main des données qui existent déjà** : j'ai recréé une liste `psg` de dicts au lieu d'utiliser `equipe_a`, que j'avais pourtant importée. C'est la même tendance que le texte écrit en dur.
+- **Les parenthèses d'appel** : `.en_dict` sans `()` renvoie la méthode, pas le dict.
+- **À quoi sert un paramètre de route** : j'ai mis du temps à comprendre `numero`. C'est un paramètre normal, dont la valeur vient de l'adresse tapée par le client, et ici il sert d'index dans la liste.

@@ -3,7 +3,7 @@
 Ce fichier résume les séances passées, pour pouvoir reprendre le travail sur un autre ordinateur.
 À lire avec [Claude.md](Claude.md) (les règles : Claude est le prof, il ne code pas à ma place) et [PROGRESSION.md](PROGRESSION.md) (les notions apprises et les points à revoir).
 
-Dernière mise à jour : 18 décembre 2026 (séance 4 terminée : les annotations de type).
+Dernière mise à jour : 21 décembre 2026 (séance 5 terminée : le web en bref et mon premier FastAPI).
 
 Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
@@ -11,7 +11,7 @@ Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 
 ## 1. Où on en est exactement
 
-**L'étape 3 (le match) est terminée. Parcours accéléré vers FastAPI : les séances 1 à 4 sont faites. La prochaine est la séance 5 (le web en bref, puis le premier FastAPI).**
+**L'étape 3 (le match) est terminée. Parcours accéléré vers FastAPI : les séances 1 à 5 sont faites. La prochaine est la séance 6 (Pydantic et `POST`), la dernière du parcours.**
 
 | Notion | Contenu | État |
 |---|---|---|
@@ -25,14 +25,14 @@ Dépôt GitHub : https://github.com/Timo91080/mon-club-foot
 2. Les dictionnaires. ✅ Faite le 16 décembre.
 3. Plusieurs fichiers et `import`, puis `pip` et l'environnement virtuel. ✅ Faite du 16 au 18 décembre.
 4. Les annotations de type. ✅ Faite le 18 décembre.
-5. Le web en bref, puis premier FastAPI (`GET /joueurs`). **C'est la prochaine séance.**
-6. Pydantic et `POST` (créer un joueur, lancer un match depuis le navigateur).
+5. Le web en bref, puis premier FastAPI (`GET /joueurs`). ✅ Faite le 21 décembre.
+6. Pydantic et `POST` (créer un joueur, lancer un match depuis le navigateur). **C'est la prochaine séance.**
 
 Mis de côté pour plus tard : SQLite, le mercato, les tests et le calendrier complet. Le détail et l'état de chaque séance sont dans [PROGRESSION.md](PROGRESSION.md).
 
 Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre. Maintenant je comprends facilement, et je veux aller vers les API.
 
-**Le code est découpé en 4 fichiers (depuis le 16 décembre, séance 3A). On lance le projet avec `python main.py`.**
+**Le code est découpé en 6 fichiers (4 depuis le 16 décembre, plus `donnees.py` et `api.py` depuis le 21 décembre). On lance le championnat avec `python main.py`, et l'API avec `fastapi dev api.py` (le `.venv` doit être actif).**
 
 - **`joueur.py`** (l'effectif) : `import random`, puis la classe `Joueur` : `__init__`, `note_generale`, `peut_jouer` (`return not self.blesse`), `niveau_joueur` (`"Star"`, `"Titulaire"` ou `"Remplaçant"`), `tirer` (`return random.random() < (self.tir / 100)`) et `en_dict()` (tous les attributs, plus `note_generale` et `niveau_joueur`). Le haut du fichier contient encore les vieux exercices des étapes 0 à 2 en commentaire (environ 75 lignes, qu'on peut supprimer).
 - **`equipe.py`** (le staff) : `import random`, puis la classe `Equipe` : `__init__`, `ajouter_joueur`, `force_equipe` (avec une clause de garde pour une équipe vide), `choisir_tireur` (une compréhension de liste qui garde les joueurs aptes, puis `random.choice`) et `en_dict()` (`{"nom", "force_equipe", "joueurs": [joueur.en_dict() for joueur in self.joueurs]}`). En bas, un test protégé par `if __name__ == "__main__":` affiche « Test du staff ».
@@ -41,11 +41,15 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
   - `jouer()` fait `for miniute in range(1,91):` avec deux appels, `self.occasion(miniute, self.equipe_a)` puis `self.occasion(miniute, self.equipe_b)` ;
   - `occasion(self, minute, equipe)` : 5 % de chances d'occasion, puis `equipe.choisir_tireur()` et `tirer()`. En cas de but, elle met à jour le bon score avec `if equipe is self.equipe_a:` et affiche le buteur et son équipe. Sinon, elle affiche le tir raté ;
   - `resultat()` renvoie l'objet `Equipe` gagnant, ou `None` en cas de match nul.
-- **`main.py`** (le président) : `from joueur import Joueur`, `from equipe import Equipe`, `from match import Match` et `import json`. Ensuite :
-  - il crée les joueurs ;
-  - il crée `equipe_a` (`"PSG"` : Doué blessé, Mbappé, Dembélé, Messi, Ronaldo, Neymar, Haaland, Kanté) et `equipe_b` (`"Équipe B"` : Kane, Sterling, Lewandowski, Salah), avec quelques affichages de test ;
+- **`donnees.py`** (le recrutement, depuis la séance 5) : `from joueur import Joueur` et `from equipe import Equipe`. Il crée les joueurs, puis `equipe_a` (`"PSG"` : Doué blessé, Mbappé, Dembélé, Messi, Ronaldo, Neymar, Haaland, Kanté, dans cet ordre, donc aux index 0 à 7) et `equipe_b` (`"Équipe B"` : Kane, Sterling, Lewandowski, Salah). Il n'a aucun `print` : il ne fait que préparer les données.
+- **`main.py`** (le président) : `from donnees import equipe_a, equipe_b`, `from match import Match` et `import json`. Ensuite :
+  - il fait quelques affichages de test sur les équipes ;
   - il lance le **mini-championnat** : `points = {equipe_a.nom: 0, equipe_b.nom: 0}`, 10 matchs avec un nouveau `Match` à chaque tour (3 points par victoire, 1 par nul), puis le classement affiché avec `.items()` ;
   - il affiche `print(equipe_a.en_dict())`, puis `print(json.dumps(equipe_b.en_dict(), indent=2, ensure_ascii=False))`.
+- **`api.py`** (le guichet, depuis la séance 5) : `from fastapi import FastAPI`, `from donnees import equipe_a`, puis `app = FastAPI()` et 3 routes :
+  - `GET /` → `acceuil()`, qui renvoie `{}` (le message de bienvenue est à ajouter, avec une clé) ;
+  - `GET /psg` → `lire_equipe()`, qui renvoie `equipe_a.en_dict()` ;
+  - `GET /joueurs/{numero}` → `lire_numero(numero: int)`, qui renvoie `equipe_a.joueurs[numero].en_dict()`. Un commentaire `#numero correspond` n'est pas terminé.
 - L'ancien match en vrac et Palmer (notion 3) ont disparu du code actif. On les retrouve dans l'historique Git.
 - **L'environnement virtuel `.venv`** (séance 3B) : Python 3.14.5, avec FastAPI 0.168.2 installé via `pip install "fastapi[standard]"` (59 bibliothèques, 88 Mo). Il est ignoré par Git. VS Code l'utilise (`('.venv')` en bas à droite).
 - **`requirements.txt`** : la liste des bibliothèques avec leurs versions exactes, en UTF-8.
@@ -53,7 +57,9 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
 - **Les annotations de type** (séance 4) : toutes les méthodes des trois classes sont annotées. `equipe.py` importe `Joueur` et `match.py` importe `Equipe`, uniquement pour les annotations. VS Code est en mode d'analyse `basic` (réglage Type Checking Mode).
 
 **Reste en suspens :**
-- Les annotations de la séance 4 (`joueur.py`, `equipe.py`, `match.py`) ne sont **pas encore committées**. Le dernier commit est « seance3 ».
+- La séance 4 est committée (« seance4 »). La séance 5 (`donnees.py`, `api.py`, `main.py`, et les fichiers de suivi) **n'est pas encore committée**. Dans `joueur.py`, un commentaire égaré `#numero correpo` (ligne 111) est à supprimer avant le commit.
+- `/joueurs/50` renvoie un 500 (`IndexError`) au lieu d'un 404 propre (« joueur introuvable »). C'est à traiter plus tard (`HTTPException`).
+- Bonus possible : de vrais numéros de maillot (un attribut `numero_maillot` dans `Joueur`, une recherche dans la liste, et un 404 si on ne trouve pas).
 - Limite connue : si **tous** les joueurs d'une équipe sont blessés, `random.choice` sur une liste vide plantera (`IndexError`). Ce n'est pas traité.
 - Nettoyage facultatif :
   - quelques retraits ne sont pas des multiples de 4 espaces : les `return` de `note_generale`, de `niveau_joueur` et de la clause de garde de `force_equipe`, ainsi que les deux appels à `occasion` dans `jouer()`, qui sont à 15 espaces au lieu de 12 ;
@@ -173,6 +179,29 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
 - Points 5 et 6 : `"vingt"` comme âge ne fait pas planter Python, mais VS Code en mode `basic` le souligne en rouge. C'était la seule erreur de type de tout le projet.
 - ✅ Question réussie : FastAPI refusera `/joueurs/abc`, parce que lui vérifie les annotations.
 
+**Séance 5, le web en bref et mon premier FastAPI (21 décembre, un jour après la date prévue) ✅ :**
+- La séance 4 avait été committée (« seance4 »).
+- **Partie A, le web** (comparaison : le guichet du stade, avec le supporter = client, le guichetier = serveur, et le tampon = code de statut) : requête, réponse, adresse (`127.0.0.1`, le port `8000`, la route), GET et POST, les codes 200, 404, 422 et 500, et le JSON.
+- **Préparation** : `donnees.py` créé (les joueurs et les équipes, sans `print`), puis `main.py` passé à `from donnees import equipe_a, equipe_b`. Le championnat marche comme avant. ✅ Question réussie : un `print` dans `donnees.py` s'afficherait à chaque import.
+- **Partie B, `api.py`** (exemple vu : une API de stades). Erreurs corrigées avec des indices :
+  - une liste `psg` recopiée à la main, avec `psg[nom]` (`No overloads for "__getitem__"`) ;
+  - un paramètre `nom` inutile ;
+  - `from equipe import en_dict` (« unknown import symbol ») ;
+  - `Joueur[numero]` (« Expected no type arguments for class ») ;
+  - `.en_dict` sans parenthèses (`Type "() -> dict" is not assignable`) ;
+  - `{"bienvenue"}`, qui est un set.
+  J'ai aussi cherché une boucle pour prendre un joueur, alors que l'index suffit.
+- Serveur lancé avec `fastapi dev api.py`. Claude a aussi interrogé le serveur de son côté (`/`, `/joueurs/0`, `/joueurs/abc`, `/joueurs/50`) : ces requêtes apparaissent dans les journaux du terminal. Résultats : 200, 200, 422 et 500 (`IndexError`).
+- ✅ Questions réussies : la fonction n'est pas appelée pour `abc` (422 = la faute du supporter, 500 = la faute du guichetier). `/joueurs/7` donne Kanté, et `/joueurs/8` donne 500.
+- Points expliqués à ma demande :
+  - **à quoi sert `numero`** (sans lui, une route par joueur ; c'est l'index, pas le maillot) ;
+  - **la réponse 422 morceau par morceau** ;
+  - **ce qui se passe au démarrage du serveur** : je pensais que les routes étaient lues l'une après l'autre au lancement. En fait, elles sont seulement inscrites, et chaque ligne du terminal est une requête reçue.
+- Pause outils : j'ai voulu réactiver l'autocomplétion pour les commentaires.
+  - **Gemini Code Assist** : d'abord l'erreur « The caller does not have permission » (le réglage `geminicodeassist.project` des paramètres VS Code pointe vers un projet Google Cloud inaccessible), puis « This client is no longer supported for Gemini Code Assist for individuals ». La version gratuite ne marche plus dans VS Code, Google renvoie vers son éditeur **Antigravity**. Claude s'était trompé en disant qu'elle était gratuite dans VS Code.
+  - **GitHub Copilot Free** est connecté, mais le quota de suggestions est épuisé (100 %) jusqu'au **1ᵉʳ janvier**.
+  - Décision : je reste sur VS Code sans autocomplétion pour la fin du parcours.
+
 ### Git (en avance sur l'étape 4)
 - J'ai fait mes premiers commits et push depuis VS Code. Les derniers s'appellent « ajout » (10 décembre) et « ajout encore ». Conseil reçu : écrire un message qui dit ce qui a été fait (par exemple « Notion 3 : match sur 90 minutes et tirs de Palmer »).
 - Problème rencontré : le commit semblait « lent ». En fait, Git attendait le message dans l'onglet `COMMIT_EDITMSG`. Il faut écrire le message sur la ligne 1, **sans `#`**, enregistrer puis fermer l'onglet.
@@ -203,7 +232,8 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
 - **Appeler sans récupérer** : j'appelle une méthode qui renvoie une valeur sans la ranger ni l'afficher (`match.resultat()`, puis `equipe_b.en_dict()`). Il faut se demander : « qui reçoit ce qu'elle renvoie ? »
 - **Je réponds souvent « quoi » sans « pourquoi »** aux questions de vérification. Il faut me redemander l'explication (c'est encore arrivé à la notion 3).
 - **Je saute parfois des points de la consigne** ou j'oublie de tester ce que je viens d'écrire.
-- **Les suggestions automatiques** de VS Code et le bouton ✨ : penser à écrire mon code et mes messages de commit moi-même.
+- **Les suggestions automatiques** de VS Code et le bouton ✨ : penser à écrire mon code et mes messages de commit moi-même. Le chat de Copilot est en mode « Agent », qui peut modifier mes fichiers : ne pas lui faire écrire le code du parcours.
+- **Recopier des données au lieu de passer par l'objet** (la liste `psg` recopiée à la main en séance 5) : le chemin part toujours de l'objet (`equipe_a.joueurs[numero].en_dict()`).
 
 ---
 
@@ -217,5 +247,6 @@ Contexte : j'avais déjà codé en Python avec des amis sans vraiment comprendre
    - `.venv\Scripts\Activate.ps1` : si PowerShell refuse, faire d'abord `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
    - `pip install -r requirements.txt`
    - dans VS Code, Ctrl + Shift + P → `Python: Select Interpreter` → choisir `.venv`
+   - pour vérifier : `python main.py` (le championnat), puis `fastapi dev api.py` et `http://127.0.0.1:8000/docs` dans le navigateur (l'API)
 5. Lancer Claude Code et lui dire :
    > « Lis Claude.md, PROGRESSION.md et HISTORIQUE.md, puis fais-moi un rappel de là où on en était. »

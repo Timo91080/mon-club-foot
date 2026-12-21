@@ -108,7 +108,7 @@ class Joueur:
 
 
 
-
+#numero correpo
 
 #titulaires = [doue, mbappe, dembele, messi, ronaldo, neymar]
 
